@@ -3,6 +3,7 @@
  "nodes": [
   {
    "id": "root",
+   "icon": "file-text",
    "label": {
     "ja": "大元の指示書",
     "en": "The root brief"
@@ -26,6 +27,7 @@
   {
    "id": "flow",
    "parent": "root",
+   "icon": "flow-arrow",
    "label": {
     "ja": "作る流れ（工程と道具）",
     "en": "How a film is made (steps and tools)"
@@ -39,6 +41,7 @@
   {
    "id": "flow-plan",
    "parent": "flow",
+   "icon": "lightbulb",
    "label": {
     "ja": "① ネタ・構成表",
     "en": "1 Idea and outline"
@@ -66,6 +69,7 @@
   {
    "id": "flow-voice",
    "parent": "flow",
+   "icon": "microphone",
    "label": {
     "ja": "② 声・台本",
     "en": "2 Voice and script"
@@ -97,6 +101,7 @@
   {
    "id": "flow-assets",
    "parent": "flow",
+   "icon": "images",
    "label": {
     "ja": "③ 素材",
     "en": "3 Materials"
@@ -132,6 +137,7 @@
   {
    "id": "flow-build",
    "parent": "flow",
+   "icon": "code",
    "label": {
     "ja": "④ 組み立て・動き",
     "en": "4 Build and motion"
@@ -167,6 +173,7 @@
   {
    "id": "flow-sfx",
    "parent": "flow",
+   "icon": "waveform",
    "label": {
     "ja": "⑤ 効果音",
     "en": "5 Sound effects"
@@ -202,6 +209,7 @@
   {
    "id": "flow-mix",
    "parent": "flow",
+   "icon": "music-notes",
    "label": {
     "ja": "⑥ BGM",
     "en": "6 Music"
@@ -233,6 +241,7 @@
   {
    "id": "flow-render",
    "parent": "flow",
+   "icon": "export",
    "label": {
     "ja": "⑦ 書き出し・音量",
     "en": "7 Render and loudness"
@@ -264,6 +273,7 @@
   {
    "id": "flow-check",
    "parent": "flow",
+   "icon": "magnifying-glass",
    "label": {
     "ja": "⑧ チェック",
     "en": "8 Check"
@@ -299,6 +309,7 @@
   {
    "id": "flow-ship",
    "parent": "flow",
+   "icon": "archive",
    "label": {
     "ja": "⑨ 納品・記録",
     "en": "9 Deliver and record"
@@ -334,6 +345,7 @@
   {
    "id": "flow-post",
    "parent": "flow",
+   "icon": "paper-plane-tilt",
    "label": {
     "ja": "⑩ 投稿",
     "en": "10 Post"
@@ -365,6 +377,7 @@
   {
    "id": "account",
    "parent": "root",
+   "icon": "user-circle",
    "label": {
     "ja": "アカウント（全シリーズ共通）",
     "en": "The account (shared by every series)"
@@ -378,6 +391,7 @@
   {
    "id": "persona",
    "parent": "account",
+   "icon": "users-three",
    "label": {
     "ja": "話し手と見る人",
     "en": "Speaker and audience"
@@ -395,6 +409,7 @@
   {
    "id": "parts",
    "parent": "account",
+   "icon": "puzzle-piece",
    "label": {
     "ja": "共通の部品",
     "en": "Shared parts"
@@ -414,6 +429,7 @@
   {
    "id": "rulebook",
    "parent": "account",
+   "icon": "book-open-text",
    "label": {
     "ja": "編集ルール",
     "en": "The rule book"
@@ -427,6 +443,7 @@
   {
    "id": "series",
    "parent": "root",
+   "icon": "stack",
    "label": {
     "ja": "シリーズ",
     "en": "Series"
@@ -440,6 +457,7 @@
   {
    "id": "series-explainer",
    "parent": "series",
+   "icon": "presentation-chart",
    "label": {
     "ja": "解説（毎回の型）",
     "en": "Explainer (the everyday form)"
@@ -463,6 +481,7 @@
   {
    "id": "series-terms",
    "parent": "series",
+   "icon": "list-bullets",
    "label": {
     "ja": "用語シリーズ",
     "en": "Term series"
@@ -486,6 +505,7 @@
   {
    "id": "series-making-of",
    "parent": "series",
+   "icon": "wrench",
    "label": {
     "ja": "メイキング",
     "en": "Making-of"
@@ -499,6 +519,7 @@
   {
    "id": "series-trial",
    "parent": "series",
+   "icon": "flask",
    "label": {
     "ja": "トライアル（フック違い）",
     "en": "Trials (hook variants)"
@@ -518,6 +539,7 @@
   {
    "id": "series-english",
    "parent": "series",
+   "icon": "translate",
    "label": {
     "ja": "英語版",
     "en": "English cut"
@@ -537,6 +559,7 @@
   {
    "id": "form",
    "parent": "root",
+   "icon": "film-strip",
    "label": {
     "ja": "1本の型",
     "en": "The shape of one film"
@@ -550,6 +573,7 @@
   {
    "id": "hook",
    "parent": "form",
+   "icon": "lightning",
    "label": {
     "ja": "フック",
     "en": "Hook"
@@ -563,6 +587,7 @@
   {
    "id": "map",
    "parent": "form",
+   "icon": "tree-structure",
    "label": {
     "ja": "本編（流れ図）",
     "en": "Body (the flow map)"
@@ -586,6 +611,7 @@
   {
    "id": "cta",
    "parent": "form",
+   "icon": "chat-circle-dots",
    "label": {
     "ja": "CTA（コメントしてもらう→DMで送る）",
     "en": "CTA (comment → DM)"
@@ -609,6 +635,7 @@
   {
    "id": "follow",
    "parent": "form",
+   "icon": "user-plus",
    "label": {
     "ja": "フォロー",
     "en": "Follow"
@@ -628,6 +655,7 @@
   {
    "id": "sound",
    "parent": "root",
+   "icon": "speaker-high",
    "label": {
     "ja": "音",
     "en": "Sound"
@@ -647,6 +675,7 @@
   {
    "id": "bgm",
    "parent": "sound",
+   "icon": "music-notes",
    "label": {
     "ja": "BGM",
     "en": "Music"
@@ -674,6 +703,7 @@
   {
    "id": "sfx",
    "parent": "sound",
+   "icon": "waveform",
    "label": {
     "ja": "効果音",
     "en": "Sound effects"
@@ -697,6 +727,7 @@
   {
    "id": "voice",
    "parent": "sound",
+   "icon": "microphone",
    "label": {
     "ja": "声",
     "en": "Voice"
@@ -716,6 +747,7 @@
   {
    "id": "tempo",
    "parent": "root",
+   "icon": "timer",
    "label": {
     "ja": "テンポ",
     "en": "Tempo"
@@ -729,6 +761,7 @@
   {
    "id": "tempo-motion",
    "parent": "tempo",
+   "icon": "sparkle",
    "label": {
     "ja": "0.5秒ごとに何か動く",
     "en": "Something moves every 0.5 s"
@@ -748,6 +781,7 @@
   {
    "id": "tempo-read",
    "parent": "tempo",
+   "icon": "text-aa",
    "label": {
     "ja": "読む速さで長さを決める",
     "en": "Length from reading speed"
@@ -767,6 +801,7 @@
   {
    "id": "tempo-hook",
    "parent": "tempo",
+   "icon": "target",
    "label": {
     "ja": "フックは1.5秒で答える",
     "en": "The hook answers within 1.5 s"
@@ -786,6 +821,7 @@
   {
    "id": "tempo-cut",
    "parent": "tempo",
+   "icon": "scissors",
    "label": {
     "ja": "直すときは削る",
     "en": "To fix pace, cut"
@@ -799,6 +835,7 @@
   {
    "id": "storage",
    "parent": "root",
+   "icon": "folders",
    "label": {
     "ja": "置き場所",
     "en": "Where things live"
@@ -812,6 +849,7 @@
   {
    "id": "git",
    "parent": "storage",
+   "icon": "git-branch",
    "label": {
     "ja": "Git（変更の履歴を残す。Claude Code なら GitHub）",
     "en": "Git (history of changes; GitHub)"
@@ -831,6 +869,7 @@
   {
    "id": "folders",
    "parent": "storage",
+   "icon": "folder-open",
    "label": {
     "ja": "フォルダの形",
     "en": "Folder layout"
@@ -858,6 +897,7 @@
   {
    "id": "drive",
    "parent": "storage",
+   "icon": "cloud",
    "label": {
     "ja": "ドライブ",
     "en": "Drive"
@@ -877,6 +917,7 @@
   {
    "id": "queue",
    "parent": "storage",
+   "icon": "table",
    "label": {
     "ja": "企画の表",
     "en": "The plan table"
@@ -900,6 +941,7 @@
   {
    "id": "materials",
    "parent": "root",
+   "icon": "toolbox",
    "label": {
     "ja": "素材・スキル・ツール",
     "en": "Materials, skills and tools"
@@ -913,6 +955,7 @@
   {
    "id": "skills",
    "parent": "materials",
+   "icon": "brain",
    "label": {
     "ja": "スキル",
     "en": "Skills"
@@ -936,6 +979,7 @@
   {
    "id": "tools",
    "parent": "materials",
+   "icon": "wrench",
    "label": {
     "ja": "ツール",
     "en": "Tools"
@@ -975,6 +1019,7 @@
   {
    "id": "sfx-source",
    "parent": "materials",
+   "icon": "download-simple",
    "label": {
     "ja": "効果音・アイコンは自動で",
     "en": "Sounds and icons, fetched"
@@ -998,6 +1043,7 @@
   {
    "id": "footage",
    "parent": "materials",
+   "icon": "video-camera",
    "label": {
     "ja": "公式の映像・ロゴ",
     "en": "Official footage and logos"
@@ -1021,6 +1067,7 @@
   {
    "id": "license",
    "parent": "materials",
+   "icon": "scales",
    "label": {
     "ja": "使う前に規約を確かめる",
     "en": "Check the terms first"
