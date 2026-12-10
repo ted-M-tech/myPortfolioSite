@@ -6,7 +6,7 @@
 // src/data/reel-shikumi-icons.json (Phosphor, MIT; scripts/reel-shikumi-icons.mjs). Do not edit either by hand.
 // Phones: a plain accordion (no canvas), so swiping always scrolls the page.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ReactFlow, ReactFlowProvider, Background, Controls, MiniMap, Handle, Position, useNodesInitialized, useReactFlow, type Node, type Edge, type NodeProps } from '@xyflow/react';
+import { ReactFlow, ReactFlowProvider, Background, Controls, Handle, Position, useNodesInitialized, useReactFlow, type Node, type Edge, type NodeProps } from '@xyflow/react';
 import '@xyflow/react/style.css';
 import map from '../data/reel-shikumi-map.json';
 import icons from '../data/reel-shikumi-icons.json';
@@ -22,8 +22,8 @@ const ROOT = NODES.find((n) => !n.parent)!;
 const BRANCHES = NODES.filter((n) => n.parent === ROOT.id);
 const kids = (id: string) => NODES.filter((n) => n.parent === id);
 const num = (id: string) => String(BRANCHES.findIndex((b) => b.id === id) + 1).padStart(2, '0');
-// right: the making flow first (its long timeline row), then sound, tempo, storage, materials; left: the account, series, form
-const LEFT = new Set(['account', 'series', 'form']);
+// right: the making flow first (its long timeline row), then sound, tempo, storage; left: the account, series, form, materials
+const LEFT = new Set(['account', 'series', 'form', 'materials']);
 const T = {
   eg: { ja: '例：', en: 'e.g. ' }, file: { ja: 'キットのファイル', en: 'In the kit' },
   openAll: { ja: 'すべて開く', en: 'Open all' }, closeAll: { ja: 'すべて閉じる', en: 'Close all' }, whole: { ja: '全体を見る', en: 'Fit all' },
@@ -77,7 +77,7 @@ const H = (type: 'source' | 'target', pos: Position, id: string) => <Handle type
 function CardNode({ data }: NodeProps<Node<Card>>) {
   const { node, lang, kind, open, onToggle } = data;
   return (
-    <div className={`sm-card sm-${kind}`}>
+    <div className={`sm-card sm-${kind}`} onClick={kind === 'branch' ? () => onToggle?.(node.id) : undefined}>
       {H('target', Position.Left, 'tl')}{H('target', Position.Right, 'tr')}{H('source', Position.Left, 'sl')}{H('source', Position.Right, 'sr')}
       <div className="sm-head">
         <span className="sm-ico"><Icon name={node.icon} size={kind === 'leaf' ? 22 : 26} /></span>
@@ -86,7 +86,7 @@ function CardNode({ data }: NodeProps<Node<Card>>) {
           <span className="sm-label">{node.label[lang]}</span>
         </span>
         {kind === 'branch' && kids(node.id).length > 0 && (
-          <button type="button" className="sm-toggle nodrag" onClick={() => onToggle?.(node.id)} aria-expanded={open}
+          <button type="button" className="sm-toggle nodrag" onClick={(e) => { e.stopPropagation(); onToggle?.(node.id); }} aria-expanded={open}
             aria-label={`${node.label[lang]}：${(open ? T.close : T.open)[lang]}`}>{open ? '−' : '+'}</button>
         )}
       </div>
@@ -96,18 +96,26 @@ function CardNode({ data }: NodeProps<Node<Card>>) {
 }
 const nodeTypes = { card: CardNode };
 
+const PAD = { top: 76, bottom: 40, left: 40, right: 40 };   // room for the button bar at the top
 const W = 280, GAP = 34, BRANCH_GAP = 150, ROW_GAP = 36, ORANGE = '#de4513', LEAF_LINE = '#c9c2b8';
 
 function Flow({ lang }: { lang: Lang }) {
-  const [closed, setClosed] = useState<Set<string>>(new Set());
+  // starts with every branch closed: the root and the eight branches are readable at once; a branch opens where you click
+  const [closed, setClosed] = useState<Set<string>>(() => new Set(BRANCHES.map((b) => b.id)));
+  const closedRef = useRef(closed); closedRef.current = closed;
   const [heights, setHeights] = useState<Record<string, number>>({});
-  const toggle = (id: string) => setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const [tick, setTick] = useState(0);            // bumps when React Flow measures new card sizes
+  const [focus, setFocus] = useState<string | null>(null);
   const rf = useReactFlow<Node<Card>, Edge>();
   const ready = useNodesInitialized();
-  const moved = useRef(false);   // once the reader pans or zooms, the view is theirs
+  const moved = useRef(false);   // once the reader pans or zooms (drag, pinch, +/−), the view is theirs
+  const auto = useRef(false);    // true while our own camera move runs
+  const cam = (p: Promise<boolean> | undefined) => { auto.current = true; void Promise.resolve(p).finally(() => { auto.current = false; }); };
+  const core = useMemo(() => [{ id: ROOT.id }, ...BRANCHES.map((b) => ({ id: b.id }))], []);
+  const toggle = (id: string) => { const opening = closedRef.current.has(id); if (opening) setFocus(id); setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
 
-  const { nodes, edges } = useMemo(() => {
-    const nodes: Node<Card>[] = [], edges: Edge[] = [];
+  const { nodes, edges, rows } = useMemo(() => {
+    const nodes: Node<Card>[] = [], edges: Edge[] = [], rows: Record<string, { x: number; y: number; h: number; dir: number }> = {};
     const h = (id: string, guess: number) => heights[`${id}:${lang}`] ?? guess;
     const add = (n: MapNode, x: number, y: number, kind: Card['kind'], extra: Partial<Card> = {}) =>
       nodes.push({ id: n.id, type: 'card', position: { x, y }, data: { node: n, lang, kind, onToggle: toggle, ...extra }, style: { width: W, pointerEvents: 'all' } });
@@ -115,7 +123,7 @@ function Flow({ lang }: { lang: Lang }) {
       edges.push({ id: `${a}-${b}`, source: a, target: b, sourceHandle: side === 'right' ? 'sr' : 'sl', targetHandle: side === 'right' ? 'tl' : 'tr',
         type, focusable: false, selectable: false, style: { stroke: color, strokeWidth: color === ORANGE ? 3.5 : 2 } });
     const side = (b: MapNode): Side => (LEFT.has(b.id) ? 'left' : 'right');
-    const rowH = (b: MapNode) => Math.max(h(b.id, 170), ...(closed.has(b.id) ? [] : kids(b.id).map((k) => h(k.id, 230))));
+    const rowH = (b: MapNode) => Math.max(h(b.id, 170), ...(closed.has(b.id) ? [] : kids(b.id).map((k) => h(k.id, 320))));
     const columns = (s: Side) => BRANCHES.filter((b) => side(b) === s);
     const total = (s: Side) => columns(s).reduce((a, b) => a + rowH(b) + ROW_GAP, -ROW_GAP);
     const rootH = h(ROOT.id, 200);
@@ -127,6 +135,7 @@ function Flow({ lang }: { lang: Lang }) {
         const bx = dir > 0 ? W / 2 + BRANCH_GAP : -W / 2 - BRANCH_GAP - W;
         add(b, bx, y, 'branch', { open, side: s });
         link(ROOT.id, b.id, s, ORANGE, 'default');
+        rows[b.id] = { x: bx, y, h: rowH(b), dir };
         if (open) {
           let prev = b.id;
           kids(b.id).forEach((k, j) => { add(k, bx + dir * (W + GAP) * (j + 1), y, 'leaf', { side: s }); link(prev, k.id, s, LEAF_LINE, 'straight'); prev = k.id; });
@@ -134,42 +143,51 @@ function Flow({ lang }: { lang: Lang }) {
         y += rowH(b) + ROW_GAP;
       }
     }
-    return { nodes, edges };
+    return { nodes, edges, rows };
   }, [lang, closed, heights]);
 
+  // cards are measured a moment after they render: look again shortly after every layout
+  useEffect(() => { const a = setTimeout(() => setTick((t) => t + 1), 120), b = setTimeout(() => setTick((t) => t + 1), 450); return () => { clearTimeout(a); clearTimeout(b); }; }, [nodes]);
   // second pass: lay out again from the cards' real heights (they depend on the text and the language)
   useEffect(() => {
-    if (!ready) return;
     const next: Record<string, number> = { ...heights }; let changed = false;
-    for (const n of nodes) { const v = rf.getInternalNode(n.id)?.measured.height; const k = `${n.id}:${lang}`; if (v && Math.abs((next[k] ?? 0) - v) > 1) { next[k] = v; changed = true; } }
+    for (const n of nodes) { const v = rf.getInternalNode(n.id)?.measured?.height || (document.querySelector(`.react-flow__node[data-id="${n.id}"]`) as HTMLElement | null)?.offsetHeight; const k = `${n.id}:${lang}`; if (v && Math.abs((next[k] ?? 0) - v) > 1) { next[k] = v; changed = true; } }
     if (changed) setHeights(next);
-  }, [ready, nodes]);
+  }, [ready, nodes, tick]);
 
-  // first view: the root and the eight branches; later: keep the view, the reader moves it
-  const core = useMemo(() => [{ id: ROOT.id }, ...BRANCHES.map((b) => ({ id: b.id }))], []);
+  // the opening view (and after a language switch, unless the reader has moved): the root and the eight branches
   useEffect(() => {
-    if (!ready || moved.current) return;
-    const t = setTimeout(() => rf.fitView({ nodes: core, padding: 40 }), 60);
+    if (!ready || moved.current || focus) return;
+    const t = setTimeout(() => cam(rf.fitView({ nodes: core, padding: PAD, maxZoom: 1 })), 60);
     return () => clearTimeout(t);
   }, [ready, heights, lang]);
+
+  // a branch just opened: bring the branch and its first items into view, readable
+  useEffect(() => {
+    if (!focus || !rows[focus]) return;
+    const r = rows[focus], t = setTimeout(() => {
+      cam(rf.setCenter(r.x + W / 2 + r.dir * (W + GAP) * 1.5, r.y + Math.min(r.h, 560) / 2, { zoom: 0.85, duration: 450 }));
+      setFocus(null);
+    }, 160);
+    return () => clearTimeout(t);
+  }, [focus, rows]);
 
   return (
     <div className="sm-flow">
       <div className="sm-bar">
-        <button type="button" onClick={() => rf.fitView({ padding: 40, duration: 400 })}>{T.whole[lang]}</button>
-        <button type="button" onClick={() => setClosed(new Set())}>{T.openAll[lang]}</button>
-        <button type="button" onClick={() => { setClosed(new Set(BRANCHES.map((b) => b.id))); setTimeout(() => rf.fitView({ nodes: core, padding: 40, duration: 400 }), 120); }}>{T.closeAll[lang]}</button>
+        <button type="button" onClick={() => cam(rf.fitView({ padding: PAD, duration: 400 }))}>{T.whole[lang]}</button>
+        <button type="button" onClick={() => { setClosed(new Set()); setTimeout(() => cam(rf.fitView({ padding: PAD, duration: 400 })), 200); }}>{T.openAll[lang]}</button>
+        <button type="button" onClick={() => { setClosed(new Set(BRANCHES.map((b) => b.id))); setTimeout(() => cam(rf.fitView({ nodes: core, padding: PAD, maxZoom: 1, duration: 400 })), 200); }}>{T.closeAll[lang]}</button>
       </div>
       <ReactFlow
         nodes={nodes} edges={edges} nodeTypes={nodeTypes}
         nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} nodesFocusable={false} edgesFocusable={false}
-        fitView fitViewOptions={{ nodes: core, padding: 40 }}
-        onMoveStart={(e) => { if (e) moved.current = true; }}
+        fitView fitViewOptions={{ nodes: core, padding: PAD, maxZoom: 1 }}
+        onMoveStart={() => { if (!auto.current) moved.current = true; }}
         panOnDrag zoomOnPinch zoomOnScroll={false} panOnScroll={false} preventScrolling={false} zoomOnDoubleClick={false} minZoom={0.15} maxZoom={1.4}
       >
         <Background gap={22} size={1.2} color="rgba(20,17,15,.10)" />
         <Controls showInteractive={false} position="bottom-left" />
-        <MiniMap position="bottom-right" pannable zoomable nodeColor={(n) => ((n.data as Card).kind === 'leaf' ? '#d9d3ca' : '#14110f')} maskColor="rgba(247,245,242,.72)" />
       </ReactFlow>
     </div>
   );

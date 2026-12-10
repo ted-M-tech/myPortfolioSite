@@ -137,7 +137,7 @@
   {
    "id": "flow-build",
    "parent": "flow",
-   "icon": "code",
+   "icon": "magic-wand",
    "label": {
     "ja": "④ 組み立て・動き",
     "en": "4 Build and motion"
@@ -505,7 +505,7 @@
   {
    "id": "series-making-of",
    "parent": "series",
-   "icon": "wrench",
+   "icon": "film-slate",
    "label": {
     "ja": "メイキング",
     "en": "Making-of"
