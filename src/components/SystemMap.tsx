@@ -176,7 +176,7 @@ function Flow({ lang }: { lang: Lang }) {
     <div className="sm-flow">
       <div className="sm-bar">
         <button type="button" onClick={() => cam(rf.fitView({ padding: PAD, duration: 400 }))}>{T.whole[lang]}</button>
-        <button type="button" onClick={() => { setClosed(new Set()); setTimeout(() => cam(rf.fitView({ padding: PAD, duration: 400 })), 200); }}>{T.openAll[lang]}</button>
+        <button type="button" onClick={() => { setClosed(new Set()); setTimeout(() => cam(rf.setCenter(0, 0, { zoom: 0.6, duration: 400 })), 200); }}>{T.openAll[lang]}</button>   {/* everything open stays readable: centre on the root, then drag */}
         <button type="button" onClick={() => { setClosed(new Set(BRANCHES.map((b) => b.id))); setTimeout(() => cam(rf.fitView({ nodes: core, padding: PAD, maxZoom: 1, duration: 400 })), 200); }}>{T.closeAll[lang]}</button>
       </div>
       <ReactFlow
@@ -187,7 +187,7 @@ function Flow({ lang }: { lang: Lang }) {
         panOnDrag zoomOnPinch zoomOnScroll={false} panOnScroll={false} preventScrolling={false} zoomOnDoubleClick={false} minZoom={0.15} maxZoom={1.4}
       >
         <Background gap={22} size={1.2} color="rgba(20,17,15,.10)" />
-        <Controls showInteractive={false} position="bottom-left" />
+        <Controls showInteractive={false} position="top-left" />
       </ReactFlow>
     </div>
   );

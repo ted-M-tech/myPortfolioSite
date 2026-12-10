@@ -81,7 +81,7 @@ const HONEST = [
   <section class="mapsec" aria-labelledby="map-h">
     <div class="wrapn">
       <h2 id="map-h"><span class="ja">仕組みの樹形図</span><span class="en">The system as a tree</span></h2>
-      <p class="small hint-js"><span class="wide"><span class="ja">まん中の「大元の指示書」から8本の枝が出ています。<b>枝を押すと中身が開きます</b>（「01 作る流れ」は①→⑩の時間順）。ドラッグで動かし、左下の＋−やピンチで拡大できます。</span><span class="en">Eight branches grow from the root brief in the middle. <b>Click a branch to open it</b> ("01 How a film is made" runs 1 → 10 in order). Drag to move; zoom with +/− at the bottom left or a pinch.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
+      <p class="small hint-js"><span class="wide"><span class="ja">まん中の「大元の指示書」から8本の枝が出ています。<b>枝を押すと中身が開きます</b>（「01 作る流れ」は①→⑩の時間順）。ドラッグで動かし、左上の＋−やピンチで拡大できます。</span><span class="en">Eight branches grow from the root brief in the middle. <b>Click a branch to open it</b> ("01 How a film is made" runs 1 → 10 in order). Drag to move; zoom with +/− at the top left or a pinch.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
     </div>
     <div class="mapwrap"><SystemMap client:only="react" /></div>
     <noscript><style>.mapwrap, .copy, .hint-js, #unmute { display: none; }</style></noscript>
@@ -222,7 +222,7 @@ const HONEST = [
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
   /* the React Flow island (wide screens): the tree alone explains everything, no side panel */
-  :global(.sm-flow) { position: relative; color-scheme: light; width: 100%; height: min(82vh, 900px); min-height: 620px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); overflow: hidden; }
+  :global(.sm-flow) { position: relative; color-scheme: light; width: 100%; height: min(88vh, 980px); min-height: 640px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); overflow: hidden; }
   :global(.sm-flow .react-flow) { color-scheme: light; --xy-background-color: var(--surface-raised); }
   :global(.sm-bar) { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
   :global(.sm-file span) { white-space: nowrap; }
@@ -257,6 +257,7 @@ const HONEST = [
   :global(.sm-file) { margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; color: var(--text-muted); }
   :global(.sm-file code) { font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--surface-sunken); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
   :global(.sm-h) { opacity: 0; pointer-events: none; }
+  :global(.sm-branch .sm-file) { display: none; }   /* branch cards stay short so the first view is readable; the file is on each item */
   :global(.sm-hub) { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
   /* phones: the accordion */
   :global(.sm-acc) { display: grid; gap: 8px; }
