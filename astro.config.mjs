@@ -14,7 +14,11 @@ export default defineConfig({
     inlineStylesheets: "auto",
   },
   // Local payment API; the website itself stays static.
-  vite: { server: { proxy: { "/api/payments": "http://127.0.0.1:8787" } } },
+  vite: {
+    server: { proxy: { "/api/payments": "http://127.0.0.1:8787" } },
+    // pnpm keeps react-dom as CommonJS; without pre-bundling the dev server cannot hydrate the React Flow island (no `createRoot` export)
+    optimizeDeps: { include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "@xyflow/react"] },
+  },
   prefetch: {
     prefetchAll: false,
   },
