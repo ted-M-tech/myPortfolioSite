@@ -21,9 +21,12 @@ const NODES = map.nodes as MapNode[];
 const ROOT = NODES.find((n) => !n.parent)!;
 const BRANCHES = NODES.filter((n) => n.parent === ROOT.id);
 const kids = (id: string) => NODES.filter((n) => n.parent === id);
-const num = (id: string) => String(BRANCHES.findIndex((b) => b.id === id) + 1).padStart(2, '0');
+
 // right: the making flow first (its long timeline row), then sound, tempo, storage; left: the account, series, form, materials
 const LEFT = new Set(['account', 'series', 'form', 'materials']);
+// numbers follow the reading order on screen: the right side top to bottom (01–04), then the left side (05–08)
+const ORDER = [...BRANCHES.filter((b) => !LEFT.has(b.id)), ...BRANCHES.filter((b) => LEFT.has(b.id))];
+const num = (id: string) => String(ORDER.findIndex((b) => b.id === id) + 1).padStart(2, '0');
 const T = {
   eg: { ja: '例：', en: 'e.g. ' }, file: { ja: 'キットのファイル', en: 'In the kit' },
   openAll: { ja: 'すべて開く', en: 'Open all' }, closeAll: { ja: 'すべて閉じる', en: 'Close all' }, whole: { ja: '全体を見る', en: 'Fit all' },
@@ -198,7 +201,7 @@ function Accordion({ lang }: { lang: Lang }) {
   return (
     <div className="sm-acc">
       <div className="sm-acc-root"><b><Icon name={ROOT.icon} /> {ROOT.label[lang]}</b><Body node={ROOT} lang={lang} /></div>
-      {BRANCHES.map((b) => {
+      {ORDER.map((b) => {
         const isOpen = open === b.id;
         return (
           <div key={b.id} className={`sm-acc-branch${isOpen ? ' on' : ''}`}>
