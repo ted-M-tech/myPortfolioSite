@@ -11,7 +11,7 @@ const SAMPLE_URL = 'https://drive.google.com/file/d/1GIiKFVte3lR53DsXOkpzfZRLBwk
 const CHECKED = '2026-12-10';
 
 type Text = { ja: string; en: string };
-type MapNode = { id: string; parent?: string; label: Text; rule: Text; example?: Text; kit: string };
+type MapNode = { id: string; parent?: string; label: Text; rule: Text; example?: Text; tools?: Text[]; kit: string };
 const NODES = map.nodes as MapNode[];
 const ROOT = NODES.find((n) => !n.parent)!;
 const kids = (id: string) => NODES.filter((n) => n.parent === id);
@@ -68,18 +68,18 @@ const HONEST = [
   <section class="mapsec" aria-labelledby="map-h">
     <div class="wrapn">
       <h2 id="map-h"><span class="ja">仕組みの樹形図</span><span class="en">The system as a tree</span></h2>
-      <p class="small hint-js"><span class="wide"><span class="ja">カードを押すと、そのルールとキットのどのファイルに書いてあるかが右に出ます。枝の「−」で閉じて「＋」で開けます。ドラッグで動かせて、左下の＋−で拡大できます。</span><span class="en">Click a card to see its rule and the kit file that holds it. Close or open a branch with its −/+. Drag to move, +/− at the bottom left to zoom.</span></span><span class="narrow"><span class="ja">枝を押すと開きます。中の項目を押すと、そのルールが出ます。</span><span class="en">Tap a branch to open it; tap an item to read its rule.</span></span></p>
+      <p class="small hint-js"><span class="wide"><span class="ja">カードに、ルール・AIが使うスキル（「スキル：」の札）と道具・キットのどのファイルに書いてあるかが全部書いてあります。まずは「01 作る流れ」を上から読むと、1本ができるまでがわかります。枝の「−」で閉じて「＋」で開けます。</span><span class="en">Each card shows its rule, the skill the AI uses ("Skill:" tags), the tools and the kit file that holds it. Read "01 How a film is made" top to bottom first. Close or open a branch with its −/+.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
     </div>
-    <div class="mapwrap"><SystemMap client:visible /></div>
+    <div class="mapwrap"><SystemMap client:only="react" /></div>
     <noscript><style>.mapwrap, .copy, .hint-js { display: none; }</style></noscript>
     <details class="outline wrapn" open>
       <summary><span class="ja">文字だけで見る（同じ内容）</span><span class="en">Read it as text (same content)</span></summary>
       <ul>
-        <li><b><span class="ja">{ROOT.label.ja}</span><span class="en">{ROOT.label.en}</span></b>：<span class="ja">{ROOT.rule.ja}</span><span class="en">{ROOT.rule.en}</span> <code>{ROOT.kit}</code>
+        <li><b><span class="ja">{ROOT.label.ja}</span><span class="en">{ROOT.label.en}</span></b>：<span class="ja">{ROOT.rule.ja}</span><span class="en">{ROOT.rule.en}</span>{ROOT.tools && <> <span class="ex"><span class="ja">［{ROOT.tools.map((t) => t.ja).join('・')}］</span><span class="en">[{ROOT.tools.map((t) => t.en).join(', ')}]</span></span></>} <code>{ROOT.kit}</code>
           <ul>{kids(ROOT.id).map((b) => (
-            <li><b><span class="ja">{b.label.ja}</span><span class="en">{b.label.en}</span></b>：<span class="ja">{b.rule.ja}</span><span class="en">{b.rule.en}</span> <code>{b.kit}</code>
+            <li><b><span class="ja">{b.label.ja}</span><span class="en">{b.label.en}</span></b>：<span class="ja">{b.rule.ja}</span><span class="en">{b.rule.en}</span>{b.tools && <> <span class="ex"><span class="ja">［{b.tools.map((t) => t.ja).join('・')}］</span><span class="en">[{b.tools.map((t) => t.en).join(', ')}]</span></span></>} <code>{b.kit}</code>
               <ul>{kids(b.id).map((k) => (
-                <li><b><span class="ja">{k.label.ja}</span><span class="en">{k.label.en}</span></b>：<span class="ja">{k.rule.ja}</span><span class="en">{k.rule.en}</span>{k.example && <> <span class="ex"><span class="ja">（例：{k.example.ja}）</span><span class="en">(e.g. {k.example.en})</span></span></>} <code>{k.kit}</code></li>
+                <li><b><span class="ja">{k.label.ja}</span><span class="en">{k.label.en}</span></b>：<span class="ja">{k.rule.ja}</span><span class="en">{k.rule.en}</span>{k.example && <> <span class="ex"><span class="ja">（例：{k.example.ja}）</span><span class="en">(e.g. {k.example.en})</span></span></>}{k.tools && <> <span class="ex"><span class="ja">［{k.tools.map((t) => t.ja).join('・')}］</span><span class="en">[{k.tools.map((t) => t.en).join(', ')}]</span></span></>} <code>{k.kit}</code></li>
               ))}</ul>
             </li>
           ))}</ul>
@@ -160,7 +160,7 @@ const HONEST = [
   .btn:hover { opacity: .85; }
   .mapsec { margin-top: 36px; }
   .mapsec h2 { font-size: 24px; margin: 0 0 6px; }
-  .mapwrap { max-width: 1640px; margin: 14px auto 0; padding-inline: 24px; }
+  .mapwrap { max-width: 1640px; min-height: 420px; margin: 14px auto 0; padding-inline: 24px; }
   .outline { margin-top: 14px; }
   .outline summary { font-weight: 800; cursor: pointer; padding: 10px 0; }
   .outline ul { font-size: 15px; line-height: 1.8; padding-left: 1.2em; }
@@ -180,58 +180,50 @@ const HONEST = [
   #toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-  /* the React Flow island (wide screens) */
-  :global(.sm) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
-  :global(.sm-flow) { position: relative; color-scheme: light; width: 100%; height: 900px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); overflow: hidden; }
+  /* the React Flow island (wide screens): the tree alone explains everything, no side panel */
+  :global(.sm-flow) { position: relative; color-scheme: light; width: 100%; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); overflow: hidden; }
   :global(.sm-flow .react-flow) { color-scheme: light; --xy-background-color: var(--surface-raised); }
   :global(.sm-bar) { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
-  :global(.sm-bar button), :global(.sm-up) { font: 700 13px/1 "Noto Sans JP", Geist, sans-serif; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
-  :global(.sm-bar button:hover), :global(.sm-up:hover) { border-color: var(--ink); }
-  :global(.sm-card) { box-sizing: border-box; width: 250px; min-height: 64px; display: flex; align-items: stretch; border-radius: 12px; background: #fff; border: 1px solid var(--line-strong); color: var(--ink); transition: transform .12s, box-shadow .12s, border-color .12s; }
-  :global(.sm-card:hover) { transform: translateY(-2px); border-color: var(--ink); box-shadow: 0 8px 22px rgba(20, 17, 15, .10); }
-  :global(.sm-hit) { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
-  :global(.sm-hit:focus-visible), :global(.sm-toggle:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
-  :global(.sm-toggle) { flex: none; width: 40px; border: 0; border-left: 1px solid rgba(20, 17, 15, .14); background: transparent; color: var(--ink); font: 700 20px/1 Geist, sans-serif; cursor: pointer; border-radius: 0 12px 12px 0; }
-  :global(.sm-toggle:hover) { background: rgba(20, 17, 15, .06); }
-  :global(.sm-root) { background: var(--ink); color: var(--paper); border-color: var(--ink); min-height: 66px; }
-  :global(.sm-root .sm-hit) { justify-content: center; text-align: center; }
-  :global(.sm-root .sm-path) { color: rgba(243, 240, 235, .65); }
-  :global(.sm-branch) { background: var(--surface-sunken); border: 1.5px solid var(--ink); min-height: 56px; }
-  :global(.sm-picked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
-  :global(.sm-text) { min-width: 0; flex: 1; display: grid; gap: 3px; }
-  :global(.sm-num) { font: 800 12px/1 Geist, sans-serif; color: var(--accent); letter-spacing: .04em; flex: none; }
-  :global(.sm-label) { font: 700 15px/1.4 "Noto Sans JP", Geist, sans-serif; word-break: auto-phrase; }
-  :global(.sm-branch .sm-label) { font-weight: 800; }
-  :global(.sm-path) { font: 11.5px/1.3 ui-monospace, Menlo, monospace; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.sm-bar-bottom) { top: auto; bottom: 12px; }
+  :global(.sm-file span) { white-space: nowrap; }
+  :global(.sm-file code) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :global(.sm-tools li.sm-skill), :global(.sm-tools li.sm-ai) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  :global(.sm-bar button) { font: 700 13px/1 "Noto Sans JP", Geist, sans-serif; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+  :global(.sm-bar button:hover) { border-color: var(--ink); }
+  :global(.sm-card) { box-sizing: border-box; width: 300px; padding: 14px 16px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line-strong); color: var(--ink); font-family: "Noto Sans JP", Geist, sans-serif; }
+  :global(.sm-root) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  :global(.sm-root .sm-rule), :global(.sm-root .sm-file) { color: rgba(243, 240, 235, .78); }
+  :global(.sm-root .sm-tools li), :global(.sm-acc-root .sm-tools li) { background: rgba(255, 255, 255, .12); border-color: transparent; color: var(--paper); }
+  :global(.sm-root code), :global(.sm-acc-root code) { background: rgba(255, 255, 255, .12) !important; color: var(--paper) !important; }
+  :global(.sm-branch) { background: var(--surface-sunken); border: 1.5px solid var(--ink); }
+  :global(.sm-head) { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  :global(.sm-num) { font: 800 13px/1 Geist, sans-serif; color: var(--accent); letter-spacing: .04em; flex: none; }
+  :global(.sm-label) { flex: 1; font: 800 16.5px/1.4 "Noto Sans JP", Geist, sans-serif; word-break: auto-phrase; }
+  :global(.sm-toggle) { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); font: 700 20px/1 Geist, sans-serif; cursor: pointer; }
+  :global(.sm-toggle:hover) { border-color: var(--ink); }
+  :global(.sm-toggle:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  :global(.sm-rule) { margin: 0 0 8px; font-size: 14px; line-height: 1.7; }
+  :global(.sm-example) { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+  :global(.sm-tools) { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  :global(.sm-tools li) { font: 700 12.5px/1.3 "Noto Sans JP", Geist, sans-serif; padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, #fff); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); color: var(--ink); }
+  :global(.sm-file) { margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; color: var(--text-muted); }
+  :global(.sm-file code) { font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--surface-sunken); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
   :global(.sm-h) { opacity: 0; pointer-events: none; }
   :global(.sm-hub) { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
-  :global(.sm-detail) { position: sticky; top: 90px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 20px; padding: 20px 20px 18px; }
-  :global(.sm-detail h3) { margin: 0 0 8px; font-size: 21px; }
-  :global(.sm-where) { margin: 0 0 6px; font: 700 12px/1.4 Geist, "Noto Sans JP", sans-serif; letter-spacing: .06em; color: var(--accent); }
-  :global(.sm-rule) { font-size: 15px; line-height: 1.8; margin: 0 0 10px; }
-  :global(.sm-example) { font-size: 14px; line-height: 1.7; color: var(--text-muted); margin: 0 0 10px; }
-  :global(.sm-file) { font-size: 12px; color: var(--text-muted); margin: 0; display: grid; gap: 4px; }
-  :global(.sm-file code), :global(.sm-acc code) { font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--surface-sunken); padding: 3px 8px; border-radius: 6px; justify-self: start; }
-  :global(.sm-kids) { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  :global(.sm-kids button) { font: 700 13px/1.2 "Noto Sans JP", sans-serif; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
-  :global(.sm-kids button:hover) { border-color: var(--accent); color: var(--accent); }
-  :global(.sm-up) { margin-top: 14px; }
   /* phones: the accordion */
   :global(.sm-acc) { display: grid; gap: 8px; }
-  :global(.sm-acc-root) { display: grid; gap: 6px; padding: 16px; border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 14px; line-height: 1.7; }
+  :global(.sm-acc-root) { display: grid; gap: 4px; padding: 16px; border-radius: 14px; background: var(--ink); color: var(--paper); }
   :global(.sm-acc-root b) { font-size: 17px; }
-  :global(.sm-acc-root code) { background: rgba(255, 255, 255, .12); color: var(--paper); }
-  :global(.sm-acc-branch) { border: 1.5px solid var(--ink); border-radius: 14px; background: var(--surface-sunken); overflow: hidden; }
-  :global(.sm-acc-head) { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-  :global(.sm-acc-head .sm-label) { flex: 1; font-weight: 800; font-size: 16px; }
+  :global(.sm-acc-root .sm-rule), :global(.sm-acc-root .sm-file) { color: rgba(243, 240, 235, .8); }
+  :global(.sm-acc-branch) { border: 1.5px solid var(--ink); border-radius: 14px; background: var(--surface-sunken); overflow: hidden; scroll-margin-top: 120px; }
+  :global(.sm-acc-head) { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; scroll-margin-top: 120px; }
+  :global(.sm-acc-head .sm-label) { font-size: 16px; }
   :global(.sm-more) { font: 700 20px/1 Geist, sans-serif; }
   :global(.sm-acc-body) { padding: 0 12px 12px; display: grid; gap: 8px; }
-  :global(.sm-acc-body > .sm-rule) { margin: 0 4px 4px; font-size: 14px; }
-  :global(.sm-acc-leaf) { background: #fff; border: 1px solid var(--line-strong); border-radius: 12px; }
-  :global(.sm-acc-leaf.on) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-  :global(.sm-acc-leaf > button) { width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); font: 700 15px/1.4 "Noto Sans JP", sans-serif; text-align: left; cursor: pointer; }
-  :global(.sm-acc-rule) { padding: 0 14px 14px; font-size: 14px; line-height: 1.8; display: grid; gap: 6px; }
-  :global(.sm-acc-rule p) { margin: 0; }
+  :global(.sm-acc-body > .sm-rule), :global(.sm-acc-body > .sm-tools), :global(.sm-acc-body > .sm-file) { margin-inline: 4px; }
+  :global(.sm-acc-leaf) { background: #fff; border: 1px solid var(--line-strong); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; }
+  :global(.sm-acc-leaf b) { font-size: 15px; }
+  :global(.sm-acc-leaf .sm-rule), :global(.sm-acc-leaf .sm-tools), :global(.sm-acc-leaf .sm-example) { margin: 0; }
   @media (max-width: 760px) {
     .card { padding: 20px 16px 16px; border-radius: 16px; }
     .code pre { padding-right: 18px; padding-top: 52px; }
