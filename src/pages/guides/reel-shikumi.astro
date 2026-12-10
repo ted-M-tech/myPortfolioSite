@@ -1,0 +1,208 @@
+---
+// 動画づくりの仕組みキット (reel-shikumi): the page a tetsu.code commenter lands on from the DM for reel #197.
+// The tree is src/data/reel-shikumi-map.json, generated from tetsuya-creative-motions docs/system-map.json
+// (`node scripts/system-map.mjs --site <this checkout>`); edit it there, not here. The kit (zip) stays on Google Drive.
+import Learn from '../../layouts/Learn.astro';
+import SystemMap from '../../components/SystemMap.tsx';
+import map from '../../data/reel-shikumi-map.json';
+
+const KIT_URL = 'https://drive.google.com/file/d/1i-YW7ZEnPwZpLUHrmay0Xej3m8RLn6YI/view?usp=sharing';
+const SAMPLE_URL = 'https://drive.google.com/file/d/1GIiKFVte3lR53DsXOkpzfZRLBwk_tk2E/view?usp=sharing';
+const CHECKED = '2026-12-10';
+
+type Text = { ja: string; en: string };
+type MapNode = { id: string; parent?: string; label: Text; rule: Text; example?: Text; kit: string };
+const NODES = map.nodes as MapNode[];
+const ROOT = NODES.find((n) => !n.parent)!;
+const kids = (id: string) => NODES.filter((n) => n.parent === id);
+
+const MUSE = `このキットを使って、縦型ショート動画を作りたいです。このリンクの reel-shikumi.zip をあなたの作業環境にダウンロードして展開し、中の setup-muse.md に書いてある手順どおりに準備してください。準備ができたら、何も変えずに見本を書き出して（cd reel-shikumi/starter && sh render-muse.sh）、できた out/reel.mp4 を渡してください。
+（リンク：${KIT_URL}）`;
+
+const CLAUDE = `動画づくりの仕組みキット（reel-shikumi）を使って、縦型ショート動画を作りたい。
+1. ~/Downloads にある reel-shikumi.zip を探して、作業用の新しいフォルダに展開して。見つからなければ場所を聞いて。
+2. 中の AGENTS.md を最初に読んで、次に 00-全体像ガイド.md を読んで、この仕組みを5行で説明して。
+3. starter/README.md のとおりに、何も変えずに見本を書き出して（sh starter/render.sh）。足りないツールは、入れる前に「何を入れるか・費用」を説明して、私の OK をもらってから。
+4. フォルダを Git で管理して、最初のコミットをして。直した履歴が残るように。`;
+
+const KIT_TREE = `reel-shikumi/
+├ AGENTS.md            大元の指示書（AIが最初に読む1枚）
+├ 00-全体像ガイド.md   フォルダの地図・どこに何が残るか・回し方
+├ 01-tejunsho.md       手順書：ネタ→構成表→組み立て→チェック
+├ 02-henshu-rules.md   編集ルール：直されるたびに1行増える
+├ 03-sfx-daicho.md     効果音の台帳：画面の動き→音
+├ 04-enshutsu.md       演出の型：フック・流れ図・樹形図…
+├ 05-sozai-atsume.md   素材・スキル・ツールの集め方
+├ setup-muse.md        Muse で使うときの準備
+├ system-map.json      このページの樹形図のデータ
+├ series/              シリーズの一覧と、シリーズごとの型・追加ルール
+├ templates/           企画（構成表）と制作ログの型
+├ films/000-sample/    記入済みの見本1本
+├ starter/             ひな形：reel.json を書くだけで約15秒のリール
+│  ├ sfx/roles.json    画面で起きること→効果音の表（自動で置く）
+│  ├ audio/bgm.mp3     キット用に合成したBGM（CC0）
+│  └ chr/              見本キャラ（差し替え自由）
+└ engineer/            作者の実際のパイプライン（上級者向け）`;
+
+const HONEST = [
+  { ja: '同じ動画がそのままできるわけではありません。キャラ・声・好みは、あなたのものに入れ替えます。', en: 'You will not get the same videos as-is: the character, voice and taste become yours.' },
+  { ja: '1本目はふつうに時間がかかります。作者もいまだに毎回直しています。同じ直しを2回しなくなるのが、この仕組みの効き目です。', en: 'The first film takes time; the author still fixes every reel. What the system buys you is never making the same fix twice.' },
+  { ja: '作者のキャラ・声・ふだんのBGMは入っていません。効果音は自由に使えるCC0の音、BGMはキット用に一から合成した曲（CC0）です。', en: "The author's character, voice and usual music are not included. Sound effects are CC0; the music was synthesised for the kit (CC0)." },
+  { ja: '事実確認は最後に人が見てください。AIは出典を読み違えることがあります。', en: 'Have a person check the facts at the end: AI can misread a source.' },
+];
+---
+<Learn title="動画づくりの仕組みキット" description="AIで縦型動画を作り続けるための仕組みを、樹形図で全部見せます。シリーズ・CTA・BGM・効果音・テンポ・フォルダの管理まで。キットは無料で受け取れます。">
+<article class="kit">
+  <header class="hero wrapn">
+    <p class="eyebrow">REEL SYSTEM KIT</p>
+    <h1><span class="ja">AI動画を毎日作れる「仕組み」を、<br />樹形図で全部見せます</span><span class="en">The whole system behind<br />daily AI-made reels, as one tree</span></h1>
+    <p class="lead"><span class="ja">うまい人は、プロンプトではなく<strong>仕組み</strong>を持っています。AIが最初に読む指示書、シリーズごとの型、CTA・BGM・効果音・テンポのルール、どこに何を置くか。@tetsu.code が毎日回している形を、誰でも自分用に育てられるキットにしました。</span><span class="en">People who do this well keep a <strong>system</strong>, not a prompt: a brief the AI reads first, a template per series, rules for the CTA, music, sound and tempo, and a place for everything. This is the one @tetsu.code runs daily, packed as a kit you can grow into your own.</span></p>
+    <div class="ctas">
+      <a class="btn primary" href={KIT_URL} target="_blank" rel="noopener noreferrer"><span class="ja">キットを受け取る（reel-shikumi.zip）</span><span class="en">Get the kit (reel-shikumi.zip)</span></a>
+      <a class="btn" href={SAMPLE_URL} target="_blank" rel="noopener noreferrer"><span class="ja">見本の動画を見る</span><span class="en">Watch the sample</span></a>
+    </div>
+  </header>
+
+  <section class="mapsec" aria-labelledby="map-h">
+    <div class="wrapn">
+      <h2 id="map-h"><span class="ja">仕組みの樹形図</span><span class="en">The system as a tree</span></h2>
+      <p class="small"><span class="ja">カードを押すと、そのルールと、キットのどのファイルに書いてあるかが出ます。ドラッグで動かせて、＋−で拡大できます（スマホでは枝を押すと開きます）。</span><span class="en">Click a card to see its rule and the kit file that holds it. Drag to move, +/− to zoom (on a phone, tap a branch to open it).</span></p>
+    </div>
+    <div class="mapwrap"><SystemMap client:load /></div>
+    <noscript><style>.mapwrap { display: none; }</style></noscript>
+    <details class="outline wrapn" open>
+      <summary><span class="ja">文字だけで見る（同じ内容）</span><span class="en">Read it as text (same content)</span></summary>
+      <ul>
+        <li><b><span class="ja">{ROOT.label.ja}</span><span class="en">{ROOT.label.en}</span></b>：<span class="ja">{ROOT.rule.ja}</span><span class="en">{ROOT.rule.en}</span> <code>{ROOT.kit}</code>
+          <ul>{kids(ROOT.id).map((b) => (
+            <li><b><span class="ja">{b.label.ja}</span><span class="en">{b.label.en}</span></b>：<span class="ja">{b.rule.ja}</span><span class="en">{b.rule.en}</span> <code>{b.kit}</code>
+              <ul>{kids(b.id).map((k) => (
+                <li><b><span class="ja">{k.label.ja}</span><span class="en">{k.label.en}</span></b>：<span class="ja">{k.rule.ja}</span><span class="en">{k.rule.en}</span>{k.example && <> <span class="ex"><span class="ja">（例：{k.example.ja}）</span><span class="en">(e.g. {k.example.en})</span></span></>} <code>{k.kit}</code></li>
+              ))}</ul>
+            </li>
+          ))}</ul>
+        </li>
+      </ul>
+    </details>
+  </section>
+
+  <div class="wrapn">
+    <section class="card">
+      <h2><span class="ja">キットの中身（フォルダの形）</span><span class="en">What is in the kit (folder layout)</span></h2>
+      <p><span class="ja">樹形図のカードは、全部このどれかのファイルに書いてあります。Claude Code なら GitHub に、Muse なら Muse の中のフォルダにそのまま置いて、直すたびに育てます。</span><span class="en">Every card in the tree lives in one of these files. Keep the folder in GitHub with Claude Code, or as a folder inside Muse, and grow it with every fix.</span></p>
+      <div class="code"><pre translate="no">{KIT_TREE}</pre></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">1</span><span class="ja">キットを受け取る</span><span class="en">Get the kit</span></h2>
+      <a class="btn primary" href={KIT_URL} target="_blank" rel="noopener noreferrer"><span class="ja">reel-shikumi.zip を開く</span><span class="en">Open reel-shikumi.zip</span></a>
+      <p class="small"><span class="ja">Google ドライブが開いたら、↓のボタンで保存します。展開しなくて大丈夫です。</span><span class="en">When Google Drive opens, save it with the ↓ button. No need to unzip.</span></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span><span class="ja">AIに渡す（どちらか）</span><span class="en">Hand it to your AI (either one)</span></h2>
+      <div class="way"><b>Muse</b><span class="ja">下の文を貼るだけ。リンク先のキットを Muse が自分で取ってきて準備し、見本を書き出します。</span><span class="en">Paste this. Muse fetches the kit from the link, sets up and renders the sample.</span></div>
+      <div class="code"><pre id="p-muse" translate="no">{MUSE}</pre><button class="copy" data-target="p-muse" type="button"><span class="ja">コピー</span><span class="en">Copy</span></button></div>
+      <div class="way"><b>Claude Code</b><span class="ja">作業用のフォルダで Claude Code を開いて、下の文を貼ります。Git で管理して、直した履歴を残します。</span><span class="en">Open Claude Code in a work folder and paste this. It keeps the folder in Git so every fix is kept.</span></div>
+      <div class="code"><pre id="p-claude" translate="no">{CLAUDE}</pre><button class="copy" data-target="p-claude" type="button"><span class="ja">コピー</span><span class="en">Copy</span></button></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span><span class="ja">自分のネタで1本 → 直す → ルールに1行</span><span class="en">Make one on your topic → fix → one line in the rules</span></h2>
+      <p><span class="ja">見本が出たら、キットの README.md にある「最初のプロンプト」で自分のネタの1本を作ります。気になったところを普通の言葉で伝えると、次にも効く直しが <code>02-henshu-rules.md</code> に1行ずつ増えていきます。シリーズを始めるときは <code>series/</code> に型の1本を登録します。</span><span class="en">Once the sample renders, use the kit README's "first prompt" to make one on your own topic. Say what bothers you in plain words: each fix that applies next time becomes a line in <code>02-henshu-rules.md</code>. When you start a series, register its template film in <code>series/</code>.</span></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="ja">正直に書いておくこと</span><span class="en">To be honest</span></h2>
+      <ul class="honest">{HONEST.map((h) => <li><span class="ja">{h.ja}</span><span class="en">{h.en}</span></li>)}</ul>
+    </section>
+
+    <p class="foot"><span class="ja">{CHECKED} 時点で、Mac で見本の書き出しまで確認しています（Muse での準備の手順は 2026-12-09 に確認）。各ツールの仕様変更で手順どおりに動かなくなることがあり、動作は保証していません。質問は Instagram（@tetsu.code）の DM へどうぞ。</span><span class="en">Checked on a Mac as of {CHECKED}, up to rendering the sample (the Muse setup steps on 2026-12-09). Tools change and the steps may stop working; no guarantee. Questions: DM @tetsu.code on Instagram.</span></p>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</article>
+</Learn>
+
+<script>
+  // with JS the tree is the main view, so the text version starts folded; without JS it stays open
+  document.querySelector('details.outline')?.removeAttribute('open');
+  const toast = document.getElementById('toast');
+  let hideAt = 0;
+  const say = (msg: string) => {
+    if (!toast) return;
+    toast.textContent = msg; toast.classList.add('on');
+    clearTimeout(hideAt); hideAt = window.setTimeout(() => toast.classList.remove('on'), 1600);
+  };
+  document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((b) => b.addEventListener('click', async () => {
+    const text = document.getElementById(b.dataset.target || '')?.textContent || '';
+    try { await navigator.clipboard.writeText(text); }
+    catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    say(document.documentElement.dataset.lang === 'en' ? 'Copied. Paste it into your AI.' : 'コピーしました。AIに貼ってください');
+  }));
+</script>
+
+<style>
+  .kit { padding-block: 40px 90px; }
+  .wrapn { max-width: 820px; margin-inline: auto; padding-inline: 20px; }
+  .hero { padding: 28px 20px 8px; }
+  .eyebrow { font: 700 13px/1 Geist, sans-serif; letter-spacing: .18em; color: var(--accent); margin: 0 0 14px; }
+  .hero h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.3; margin: 0 0 16px; }
+  .lead { font-size: 17px; line-height: 1.9; margin: 0 0 22px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .small { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 700; text-decoration: none; color: var(--ink); background: var(--surface-raised); }
+  .btn.primary { background: var(--ink); color: var(--paper); padding: 16px 28px; font-size: 17px; }
+  .btn:hover { opacity: .85; }
+  .mapsec { margin-top: 36px; }
+  .mapsec h2 { font-size: 24px; margin: 0 0 6px; }
+  .mapwrap { max-width: 1280px; margin: 14px auto 0; padding-inline: 20px; }
+  .outline { margin-top: 14px; }
+  .outline summary { font-weight: 800; cursor: pointer; padding: 10px 0; }
+  .outline ul { font-size: 15px; line-height: 1.8; padding-left: 1.2em; }
+  .outline code, .card code { font-family: ui-monospace, Menlo, monospace; background: var(--surface-sunken); padding: 1px 6px; border-radius: 6px; font-size: .86em; }
+  .outline .ex { color: var(--text-muted); }
+  .card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 20px; padding: 26px 26px 22px; margin-top: 18px; }
+  .card h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; margin: 0 0 12px; }
+  .card p { font-size: 16px; line-height: 1.85; margin: 8px 0 14px; }
+  .n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font: 800 17px/1 Geist, sans-serif; flex: none; }
+  .way { font-size: 16px; line-height: 1.8; padding: 12px 16px; margin: 10px 0; border-radius: 14px; background: var(--surface); }
+  .way b { display: block; font-weight: 800; margin-bottom: 2px; }
+  .code { position: relative; background: #17140f; border-radius: 14px; margin: 10px 0 12px; }
+  .code pre { margin: 0; padding: 18px; padding-right: 96px; color: #f3f0eb; font: 14px/1.75 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy { position: absolute; top: 10px; right: 10px; padding: 8px 14px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .honest { padding-left: 1.2em; font-size: 15px; line-height: 1.85; }
+  .foot { font-size: 13px; line-height: 1.8; color: var(--text-muted); margin-top: 28px; }
+  #toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* the React Flow island */
+  :global(.sm) { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  :global(.sm-flow .react-flow) { color-scheme: light; --xy-background-color: var(--surface-raised); }
+  :global(.sm-flow) { color-scheme: light; width: 100%; height: 900px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); overflow: hidden; }
+  :global(.sm-card) { box-sizing: border-box; width: 230px; padding: 10px 12px 9px; border-radius: 14px; background: #fff; border: 1.5px solid color-mix(in srgb, var(--c) 35%, transparent); border-top: 5px solid var(--c); cursor: pointer; font-family: "Noto Sans JP", Geist, sans-serif; color: var(--ink); transition: transform .12s, box-shadow .12s; }
+  :global(.sm-card:hover) { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(20, 17, 15, .12); }
+  :global(.sm-root) { background: var(--ink); color: var(--paper); border-color: var(--ink); border-top-color: var(--c); }
+  :global(.sm-branch) { background: var(--c); color: #fff; border-color: var(--c); }
+  :global(.sm-picked) { box-shadow: 0 0 0 3px var(--c), 0 10px 26px rgba(20, 17, 15, .18); }
+  :global(.sm-label) { font-weight: 800; font-size: 15px; line-height: 1.35; }
+  :global(.sm-count) { font: 700 12px/1 Geist, sans-serif; opacity: .85; margin-top: 4px; }
+  :global(.sm-path) { font: 11px/1.3 ui-monospace, Menlo, monospace; opacity: .6; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.sm-h) { opacity: 0; pointer-events: none; }
+  :global(.sm-dot) { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  :global(.sm-detail) { position: sticky; top: 90px; background: var(--surface-raised); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 20px; padding: 18px 18px 14px; }
+  :global(.sm-detail h3) { margin: 0 0 8px; font-size: 20px; }
+  :global(.sm-where) { margin: 0 0 4px; font: 700 12px/1.4 Geist, sans-serif; letter-spacing: .08em; color: var(--c); }
+  :global(.sm-rule) { font-size: 15px; line-height: 1.8; margin: 0 0 10px; }
+  :global(.sm-example) { font-size: 14px; line-height: 1.7; color: var(--text-muted); margin: 0 0 10px; }
+  :global(.sm-file) { font-size: 12px; color: var(--text-muted); margin: 0; display: grid; gap: 4px; }
+  :global(.sm-file code) { font-size: 13px; color: var(--ink); background: var(--surface-sunken); padding: 3px 8px; border-radius: 6px; justify-self: start; }
+  :global(.sm-kids) { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  :global(.sm-kids button) { font: 700 13px/1 "Noto Sans JP", sans-serif; padding: 7px 10px; border-radius: 999px; border: 1.5px solid var(--c); background: transparent; color: var(--ink); cursor: pointer; }
+  @media (max-width: 760px) {
+    :global(.sm) { grid-template-columns: 1fr; }
+    :global(.sm-flow) { border: 0; background: transparent; margin-inline: auto; }
+    :global(.sm-detail) { position: static; }
+    .card { padding: 20px 16px 16px; border-radius: 16px; }
+    .code pre { padding-right: 18px; padding-top: 52px; }
+  }
+</style>

@@ -1,0 +1,397 @@
+{
+ "_about": "Generated from tetsuya-creative-motions docs/system-map.json by scripts/system-map.mjs. Do not edit here.",
+ "nodes": [
+  {
+   "id": "root",
+   "label": {
+    "ja": "大元の指示書",
+    "en": "The root brief"
+   },
+   "rule": {
+    "ja": "AIが最初に読む1枚。誰に・何秒・話し方・進め方・直されたらどうするか。全部ここから始まる",
+    "en": "The one page the AI reads first: who it is for, how long, how it speaks, the order of work, what to do when corrected. Everything starts here."
+   },
+   "kit": "AGENTS.md"
+  },
+  {
+   "id": "account",
+   "parent": "root",
+   "label": {
+    "ja": "アカウント（全シリーズ共通）",
+    "en": "The account (shared by every series)"
+   },
+   "rule": {
+    "ja": "話し手・見る人・締めの一言・キャラ・色は、シリーズが変わっても同じ",
+    "en": "The speaker, the audience, the closing line, the character and the colours stay the same across series."
+   },
+   "kit": "AGENTS.md"
+  },
+  {
+   "id": "persona",
+   "parent": "account",
+   "label": {
+    "ja": "話し手と見る人",
+    "en": "Speaker and audience"
+   },
+   "rule": {
+    "ja": "一人称・話し方・誰に向けるかを決める。1本で持ち帰るのは1つだけ",
+    "en": "Fix the first person, the tone and the audience. One takeaway per film."
+   },
+   "example": {
+    "ja": "tetsu.code：海外在住の現役AIエンジニアが「僕」で話す。最新AIを毎日、現場目線で",
+    "en": "tetsu.code: a working AI engineer abroad speaks as 「僕」; the latest AI, daily, from the field."
+   },
+   "kit": "AGENTS.md"
+  },
+  {
+   "id": "parts",
+   "parent": "account",
+   "label": {
+    "ja": "共通の部品",
+    "en": "Shared parts"
+   },
+   "rule": {
+    "ja": "キャラ・ロゴ・サムネの型・効果音の台帳は1か所に置き、1本ごとにはコピーして使う。新しいポーズは部品に足す",
+    "en": "Character, logos, the thumbnail template and the sound table live in one place; each film copies them. A new pose goes into the parts, not one film."
+   },
+   "kit": "00-全体像ガイド.md"
+  },
+  {
+   "id": "rulebook",
+   "parent": "account",
+   "label": {
+    "ja": "編集ルール",
+    "en": "The rule book"
+   },
+   "rule": {
+    "ja": "直されたら、次にも効く直しを1行足す（理由はその人の言葉のまま・作品番号・日付）。同じ直しを2回言わせない",
+    "en": "Every correction that applies to the next film becomes one line, with the person's own words, the film number and the date. Never need the same correction twice."
+   },
+   "kit": "02-henshu-rules.md"
+  },
+  {
+   "id": "series",
+   "parent": "root",
+   "label": {
+    "ja": "シリーズ",
+    "en": "Series"
+   },
+   "rule": {
+    "ja": "シリーズ＝型の1本（テンプレ）＋そのシリーズだけの追加ルール＋回の一覧。新しいシリーズは、うまくいった1本をコピーして始める",
+    "en": "A series is one template film, the rules only it adds, and its list of episodes. A new series starts as a copy of a film that worked."
+   },
+   "kit": "series/README.md"
+  },
+  {
+   "id": "series-explainer",
+   "parent": "series",
+   "label": {
+    "ja": "解説（毎回の型）",
+    "en": "Explainer (the everyday form)"
+   },
+   "rule": {
+    "ja": "公式の発表を1本の流れ図で解説。フック→流れ図→締め→CTA→フォロー",
+    "en": "An official announcement explained on one flow map: hook → map → close → CTA → follow."
+   },
+   "example": {
+    "ja": "tetsu.code の毎日の投稿",
+    "en": "tetsu.code's daily posts"
+   },
+   "kit": "series/README.md"
+  },
+  {
+   "id": "series-terms",
+   "parent": "series",
+   "label": {
+    "ja": "用語シリーズ",
+    "en": "Term series"
+   },
+   "rule": {
+    "ja": "同じエンジンで、中身（用語の表）だけ替えて量産する。回の一覧と次の回の作り方をシリーズのフォルダに",
+    "en": "One engine, only the content (a table of terms) changes per episode. The episode list and how to start the next one live in the series folder."
+   },
+   "example": {
+    "ja": "「AIに伝わるWeb用語」全8回",
+    "en": "\"Web terms AI understands\", 8 episodes"
+   },
+   "kit": "series/README.md"
+  },
+  {
+   "id": "series-making-of",
+   "parent": "series",
+   "label": {
+    "ja": "メイキング",
+    "en": "Making-of"
+   },
+   "rule": {
+    "ja": "仕組みそのものを見せて、配る。1つのプロンプトで動画ができるようには見せない",
+    "en": "Show the system itself and give it away. Never imply one prompt makes the video."
+   },
+   "kit": "series/README.md"
+  },
+  {
+   "id": "series-trial",
+   "parent": "series",
+   "label": {
+    "ja": "トライアル（フック違い）",
+    "en": "Trials (hook variants)"
+   },
+   "rule": {
+    "ja": "同じ1本でフックだけ3〜4通り。いちばん伸びたものを本投稿に、結果をフックのルールに足す",
+    "en": "One film with three or four hooks; the best performer becomes the main post, and what it shows goes into the hook rules."
+   },
+   "kit": "series/README.md"
+  },
+  {
+   "id": "series-english",
+   "parent": "series",
+   "label": {
+    "ja": "英語版",
+    "en": "English cut"
+   },
+   "rule": {
+    "ja": "同じ場面・同じ声のまま、文字と声だけ訳す別アカウント",
+    "en": "A second account: the same scenes and voice, only the text and the voice translated."
+   },
+   "kit": "series/README.md"
+  },
+  {
+   "id": "form",
+   "parent": "root",
+   "label": {
+    "ja": "1本の型",
+    "en": "The shape of one film"
+   },
+   "rule": {
+    "ja": "どのシリーズも、フック→本編→締め→CTA→フォローの順。シリーズは中身と見た目だけ替える",
+    "en": "Every series runs hook → body → close → CTA → follow. A series changes the content and the look, not the order."
+   },
+   "kit": "04-enshutsu.md"
+  },
+  {
+   "id": "hook",
+   "parent": "form",
+   "label": {
+    "ja": "フック",
+    "en": "Hook"
+   },
+   "rule": {
+    "ja": "最初の1秒で何の話かが、画面と声の両方でわかる。形はアカウントで統一し、中身だけ替える",
+    "en": "Within the first second, screen and voice both say what this is about. One hook form per account; only the content changes."
+   },
+   "kit": "04-enshutsu.md"
+  },
+  {
+   "id": "map",
+   "parent": "form",
+   "label": {
+    "ja": "本編（流れ図）",
+    "en": "Body (the flow map)"
+   },
+   "rule": {
+    "ja": "1本の線がポイントをつなぎ、カメラが線に沿って流れる。最後に引いて全体を見せるが、止めない",
+    "en": "One line joins the points and the camera flows along it; a final pull-back shows the whole, without stopping."
+   },
+   "kit": "04-enshutsu.md"
+  },
+  {
+   "id": "cta",
+   "parent": "form",
+   "label": {
+    "ja": "CTA（コメント→DM）",
+    "en": "CTA (comment → DM)"
+   },
+   "rule": {
+    "ja": "キーワードをコメントしてもらい、特典はDMで送る。特典は小さく（公式ページやキット）。リンクは画面にもキャプションにも出さない。特典のない回は、この場面ごと外す",
+    "en": "Viewers comment a keyword and get the gift by DM. Keep the gift small (the official page, a kit). Never show the link on screen or in the caption. A film with no gift drops the scene."
+   },
+   "kit": "starter/README.md"
+  },
+  {
+   "id": "follow",
+   "parent": "form",
+   "label": {
+    "ja": "フォロー",
+    "en": "Follow"
+   },
+   "rule": {
+    "ja": "毎回同じ締めの一言と同じフォローカード。「フォローする」が押されて「フォロー中」になるまで見せる",
+    "en": "The same closing line and the same follow card every time, shown until 'Follow' turns into 'Following'."
+   },
+   "kit": "starter/README.md"
+  },
+  {
+   "id": "sound",
+   "parent": "root",
+   "label": {
+    "ja": "音",
+    "en": "Sound"
+   },
+   "rule": {
+    "ja": "声がいちばん上。全体を −14 LUFS にそろえる",
+    "en": "The voice sits on top; the whole mix is levelled to −14 LUFS."
+   },
+   "kit": "03-sfx-daicho.md"
+  },
+  {
+   "id": "bgm",
+   "parent": "sound",
+   "label": {
+    "ja": "BGM",
+    "en": "Music"
+   },
+   "rule": {
+    "ja": "使用許可を確かめた曲だけ。声の約21dB下、頭0.25秒で入り、最後1.5秒で消える。再配布できない曲はGitにも配布物にも入れない",
+    "en": "Only tracks whose licence was checked. About 21 dB under the voice, a 0.25 s fade in and a 1.5 s fade out. A track that may not be passed on stays out of Git and out of anything shared."
+   },
+   "example": {
+    "ja": "キットには一から合成したCC0の曲を同梱",
+    "en": "The kit ships a CC0 track synthesised from scratch."
+   },
+   "kit": "starter/audio/LICENSE.txt"
+  },
+  {
+   "id": "sfx",
+   "parent": "sound",
+   "label": {
+    "ja": "効果音",
+    "en": "Sound effects"
+   },
+   "rule": {
+    "ja": "台帳から選ぶ。見える動き1つに1音、同時に2つまで、音のいちばん大きい瞬間を物が着地する瞬間に合わせる",
+    "en": "Pick from the table: one sound per visible action, at most two at once, the loudest instant on the moment something lands."
+   },
+   "kit": "starter/sfx/roles.json"
+  },
+  {
+   "id": "voice",
+   "parent": "sound",
+   "label": {
+    "ja": "声",
+    "en": "Voice"
+   },
+   "rule": {
+    "ja": "自分の声（またはAI音声）。録った声はGitに入れない。字幕は声と同じ言葉で",
+    "en": "Your own voice (or an AI voice). Recorded takes never go into Git. Captions use the voice's words."
+   },
+   "kit": "engineer/README.md"
+  },
+  {
+   "id": "tempo",
+   "parent": "root",
+   "label": {
+    "ja": "テンポ",
+    "en": "Tempo"
+   },
+   "rule": {
+    "ja": "止まって見える時間を作らない。0.5秒ごとに何かが動き、カード1枚は2秒まで。直すときは効果を足す前に長さを削る",
+    "en": "Nothing looks still: something moves every 0.5 s and a card lasts at most 2 s. To fix pace, cut length before adding effects."
+   },
+   "kit": "02-henshu-rules.md"
+  },
+  {
+   "id": "storage",
+   "parent": "root",
+   "label": {
+    "ja": "置き場所",
+    "en": "Where things live"
+   },
+   "rule": {
+    "ja": "仕組みはGit、Gitに入れられない物はドライブ、企画は表。1本ごとに「何がどこにあるか」を書いておく",
+    "en": "The system in Git, what Git may not hold on a drive, the plans in a table. Each film records what lives where."
+   },
+   "kit": "00-全体像ガイド.md"
+  },
+  {
+   "id": "git",
+   "parent": "storage",
+   "label": {
+    "ja": "Git（Claude Code なら GitHub）",
+    "en": "Git (GitHub with Claude Code)"
+   },
+   "rule": {
+    "ja": "指示書・ルール・型・スクリプト・1本ごとの記録。直した履歴がそのまま残る",
+    "en": "The brief, rules, templates, scripts and each film's record, with the history of every fix."
+   },
+   "kit": "00-全体像ガイド.md"
+  },
+  {
+   "id": "folders",
+   "parent": "storage",
+   "label": {
+    "ja": "フォルダの形",
+    "en": "Folder layout"
+   },
+   "rule": {
+    "ja": "series/<シリーズ>/ に型とルール、films/<番号>-<名前>/ に1本（企画・記録・素材・書き出し）、parts/ に共通の部品",
+    "en": "series/<series>/ holds a template and its rules, films/<no>-<name>/ one film (plan, log, assets, render), parts/ the shared parts."
+   },
+   "kit": "00-全体像ガイド.md"
+  },
+  {
+   "id": "drive",
+   "parent": "storage",
+   "label": {
+    "ja": "ドライブ",
+    "en": "Drive"
+   },
+   "rule": {
+    "ja": "使用条件でGitに入れられない曲・他社の映像・録った声・書き出した動画",
+    "en": "Licensed music, third-party footage, recorded voices and finished renders: what Git may not hold."
+   },
+   "kit": "00-全体像ガイド.md"
+  },
+  {
+   "id": "queue",
+   "parent": "storage",
+   "label": {
+    "ja": "企画の表",
+    "en": "The plan table"
+   },
+   "rule": {
+    "ja": "ネタ・フック・キャプション・DMの文面・状態を1行ずつ。Muse ならその中のフォルダ、Claude Code なら Notion などの表",
+    "en": "One row per idea: hook, caption, DM text, status. In Muse a folder inside it; with Claude Code a table such as Notion."
+   },
+   "kit": "templates/kikaku.md"
+  },
+  {
+   "id": "materials",
+   "parent": "root",
+   "label": {
+    "ja": "素材・スキル・ツール",
+    "en": "Materials, skills and tools"
+   },
+   "rule": {
+    "ja": "足りない物は、人に頼む前にAIが自分で取ってくる。使う前に規約（動画で使えるか・クレジット・再配布）を確かめ、出典を記録に残す",
+    "en": "The AI fetches what is missing before asking a person, checks the terms first (use in video, credit, redistribution) and records the source."
+   },
+   "kit": "05-sozai-atsume.md"
+  },
+  {
+   "id": "loop",
+   "parent": "root",
+   "label": {
+    "ja": "回し方",
+    "en": "The loop"
+   },
+   "rule": {
+    "ja": "ネタ→構成表を見せてOK→組み立て→チェック→見せる→直す→直しをルールに1行→次の1本",
+    "en": "Idea → show the outline and get an OK → build → check → show → fix → one line in the rules → next film."
+   },
+   "kit": "01-tejunsho.md"
+  },
+  {
+   "id": "check",
+   "parent": "loop",
+   "label": {
+    "ja": "見せる前のチェック",
+    "en": "Checks before showing"
+   },
+   "rule": {
+    "ja": "全場面を一覧の画像で見る。文字の欠け・重なり、画面の端、音量、事実（出典どおりか）",
+    "en": "Look at every scene on a contact sheet: clipped or overlapping text, the frame edges, loudness, and the facts against the source."
+   },
+   "kit": "01-tejunsho.md"
+  }
+ ]
+}

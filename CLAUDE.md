@@ -10,7 +10,7 @@ brand (屋号) the site operates under; it is served from `maepace.com`, with ot
 on subdomains.
 
 Built with **Astro 7**, output as a static site, served as **Cloudflare Workers static assets**.
-There is no UI framework and no animation library. Learn also loads a shared, cached English translation catalog; the portfolio does not load that catalog.
+There is no UI framework and no animation library, with one exception: `/guides/reel-shikumi` mounts a single React island (`components/SystemMap.tsx`, React Flow) because the owner asked for an interactive tree; `@astrojs/react` is configured for that page only, and the page also renders the same tree as plain HTML for no-JS readers. Do not use React elsewhere. Learn also loads a shared, cached English translation catalog; the portfolio does not load that catalog.
 
 ## Commands
 
@@ -58,6 +58,11 @@ src/
 - **Project cards use no photography.** Most real output (plant control screens, internal SaaS)
   cannot be shown. Generic stock imagery would misrepresent the work, so `ProjectPanel.astro`
   draws the logo's stride motif instead.
+
+## The reel-shikumi tree
+
+`src/data/reel-shikumi-map.json` is generated from the private repo tetsuya-creative-motions (`docs/system-map.json` →
+`node scripts/system-map.mjs --site <this checkout>`); edit it there, never here. Its `--check` mode fails when this copy is stale.
 
 ## Gotchas
 
