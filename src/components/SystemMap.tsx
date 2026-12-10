@@ -1,29 +1,32 @@
-// The reel system as a tree (React Flow). The only React on the site: one island on /guides/reel-shikumi.
+// The reel system as a tree. The only React on the site: one island on /guides/reel-shikumi.
 // Data: src/data/reel-shikumi-map.json, generated from tetsuya-creative-motions docs/system-map.json — do not edit by hand.
-// Wide screens: the whole tree, branches side by side, each column one line flowing down (like the reels' flow map).
-// Narrow screens: branches stacked, tap one to open it; no pan or zoom, so the page scrolls normally.
-import { useEffect, useMemo, useState } from 'react';
-import { ReactFlow, Background, Controls, Handle, Position, type Node, type Edge, type NodeProps } from '@xyflow/react';
+// Wide screens: React Flow, two tiers of branches on one orange spine; every branch opens and closes, the view refits.
+// Phones: a plain accordion (no canvas), so swiping always scrolls the page and the rule opens right under the tapped card.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ReactFlow, Background, Controls, Handle, Position, type Node, type Edge, type NodeProps, type ReactFlowInstance } from '@xyflow/react';
 import '@xyflow/react/style.css';
 import map from '../data/reel-shikumi-map.json';
 
 type Lang = 'ja' | 'en';
 type Text = { ja: string; en: string };
 type MapNode = { id: string; parent?: string; label: Text; rule: Text; example?: Text; kit: string };
-type Card = { node: MapNode; lang: Lang; color: string; kind: 'root' | 'branch' | 'leaf'; open?: boolean; count?: number; picked: boolean };
+type Card = { node: MapNode; lang: Lang; kind: 'root' | 'branch' | 'leaf'; open?: boolean; picked: boolean; onPick: (id: string) => void; onToggle?: (id: string) => void };
 
 const NODES = map.nodes as MapNode[];
 const ROOT = NODES.find((n) => !n.parent)!;
 const BRANCHES = NODES.filter((n) => n.parent === ROOT.id);
+const byId = (id: string) => NODES.find((n) => n.id === id)!;
 const kids = (id: string) => NODES.filter((n) => n.parent === id);
-const COLORS: Record<string, string> = {
-  account: '#5b5f6b', series: '#7a4fd6', form: '#de4513', sound: '#0f8f8a',
-  tempo: '#d6336c', storage: '#2f6fd6', materials: '#3f8f3a', loop: '#c27c0e',
+const num = (id: string) => String(BRANCHES.findIndex((b) => b.id === id) + 1).padStart(2, '0');
+const T = {
+  whole: { ja: '仕組みの全体', en: 'The whole system' }, file: { ja: 'キットのファイル', en: 'File in the kit' },
+  eg: { ja: '例：', en: 'e.g. ' }, up: { ja: '↑ ひとつ上へ', en: '↑ Up one level' },
+  openAll: { ja: 'すべて開く', en: 'Open all' }, closeAll: { ja: 'すべて閉じる', en: 'Close all' },
+  open: { ja: '開く', en: 'Open' }, close: { ja: '閉じる', en: 'Close' },
 };
-const ORANGE = '#de4513';
 
 function useLang(): Lang {
-  const read = () => (document.documentElement.dataset.lang === 'en' ? 'en' : 'ja');
+  const read = (): Lang => (document.documentElement.dataset.lang === 'en' ? 'en' : 'ja');
   const [lang, setLang] = useState<Lang>('ja');
   useEffect(() => {
     setLang(read());
@@ -46,97 +49,144 @@ function useNarrow() {
 }
 
 function CardNode({ data }: NodeProps<Node<Card>>) {
-  const { node, lang, color, kind, open, count, picked } = data;
+  const { node, lang, kind, open, picked, onPick, onToggle } = data;
   return (
-    <div className={`sm-card sm-${kind}${picked ? ' sm-picked' : ''}`} style={{ ['--c' as string]: color }}>
+    <div className={`sm-card sm-${kind}${picked ? ' sm-picked' : ''}`}>
       <Handle type="target" position={Position.Top} className="sm-h" isConnectable={false} />
-      <div className="sm-label">{node.label[lang]}</div>
-      {kind === 'branch' && !!count && <div className="sm-count">{open === false ? `＋ ${count}` : `${count}`}</div>}
-      {kind !== 'branch' && <div className="sm-path">{node.kit}</div>}
+      <button type="button" className="sm-hit nodrag" onClick={() => onPick(node.id)} aria-pressed={picked}>
+        {kind === 'branch' && <span className="sm-num">{num(node.id)}</span>}
+        <span className="sm-text">
+          <span className="sm-label">{node.label[lang]}</span>
+          {kind !== 'branch' && <span className="sm-path">{node.kit}</span>}
+        </span>
+      </button>
+      {kind === 'branch' && kids(node.id).length > 0 && (
+        <button type="button" className="sm-toggle nodrag" onClick={() => onToggle?.(node.id)} aria-expanded={open}
+          aria-label={`${node.label[lang]}：${(open ? T.close : T.open)[lang]}`}>{open ? '−' : '+'}</button>
+      )}
       <Handle type="source" position={Position.Bottom} className="sm-h" isConnectable={false} />
     </div>
   );
 }
-function Dot() {
-  return (<div className="sm-dot"><Handle type="target" position={Position.Top} className="sm-h" isConnectable={false} /><Handle type="source" position={Position.Bottom} className="sm-h" isConnectable={false} /></div>);
+function Hub() {
+  return (<div className="sm-hub"><Handle type="target" position={Position.Top} className="sm-h" isConnectable={false} /><Handle type="source" position={Position.Bottom} className="sm-h" isConnectable={false} /></div>);
 }
-const nodeTypes = { card: CardNode, dot: Dot };
+const nodeTypes = { card: CardNode, hub: Hub };
 
-const W = 230, GAP = 22, ROW = 84, DROP = 84;
+const W = 250, GAP = 26, MID = 70, ROW = 96, DROP = 92, ORANGE = '#de4513', LEAF_LINE = '#c9c2b8';
+
+function Detail({ id, lang, onPick }: { id: string; lang: Lang; onPick: (id: string) => void }) {
+  const node = byId(id), parent = node.parent ? byId(node.parent) : undefined, list = kids(id);
+  return (
+    <>
+      <p className="sm-where">{parent && parent.id !== ROOT.id ? `${num(parent.id)} ${parent.label[lang]}` : T.whole[lang]}</p>
+      <h3>{node.label[lang]}</h3>
+      <p className="sm-rule">{node.rule[lang]}</p>
+      {node.example && <p className="sm-example">{T.eg[lang]}{node.example[lang]}</p>}
+      <p className="sm-file">{T.file[lang]}<code>{node.kit}</code></p>
+      {list.length > 0 && <ul className="sm-kids">{list.map((k) => <li key={k.id}><button type="button" onClick={() => onPick(k.id)}>{k.label[lang]}</button></li>)}</ul>}
+      {parent && <button type="button" className="sm-up" onClick={() => onPick(parent.id)}>{T.up[lang]}</button>}
+    </>
+  );
+}
+
+// phones: an accordion of plain buttons
+function Accordion({ lang }: { lang: Lang }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [leaf, setLeaf] = useState<string | null>(null);
+  return (
+    <div className="sm-acc">
+      <div className="sm-acc-root"><b>{ROOT.label[lang]}</b><span>{ROOT.rule[lang]}</span><code>{ROOT.kit}</code></div>
+      {BRANCHES.map((b) => {
+        const isOpen = open === b.id;
+        return (
+          <div key={b.id} className={`sm-acc-branch${isOpen ? ' on' : ''}`}>
+            <button type="button" className="sm-acc-head" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : b.id); setLeaf(null); }}>
+              <span className="sm-num">{num(b.id)}</span><span className="sm-label">{b.label[lang]}</span><span className="sm-more" aria-hidden="true">{isOpen ? '−' : '+'}</span>
+            </button>
+            {isOpen && (
+              <div className="sm-acc-body">
+                <p className="sm-rule">{b.rule[lang]}</p>
+                {kids(b.id).map((k) => (
+                  <div key={k.id} className={`sm-acc-leaf${leaf === k.id ? ' on' : ''}`}>
+                    <button type="button" aria-expanded={leaf === k.id} onClick={() => setLeaf(leaf === k.id ? null : k.id)}>{k.label[lang]}<span aria-hidden="true">{leaf === k.id ? '−' : '+'}</span></button>
+                    {leaf === k.id && <div className="sm-acc-rule"><p>{k.rule[lang]}</p>{k.example && <p className="sm-example">{T.eg[lang]}{k.example[lang]}</p>}<code>{k.kit}</code></div>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function SystemMap() {
   const lang = useLang(), narrow = useNarrow();
   const [picked, setPicked] = useState(ROOT.id);
-  const [open, setOpen] = useState<string | null>(null);
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const rf = useRef<ReactFlowInstance<Node<Card>, Edge> | null>(null);
+  // the frame takes the tree's own shape, so the tree is shown at full width instead of shrunk into a fixed box
+  const box = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => { if (!box.current) return; const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width)); ro.observe(box.current); return () => ro.disconnect(); }, [narrow]);
+  const toggle = (id: string) => setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const pick = (id: string) => {
+    setPicked(id);
+    const p = byId(id).parent;
+    if (p && p !== ROOT.id) setClosed((s) => { const c = new Set(s); c.delete(p); return c; });
+  };
 
-  const { nodes, edges, height } = useMemo(() => {
+  const { nodes, edges, aspect } = useMemo(() => {
     const nodes: Node<Card>[] = [], edges: Edge[] = [];
-    const add = (n: MapNode, x: number, y: number, kind: Card['kind'], color: string, extra: Partial<Card> = {}) =>
-      nodes.push({ id: n.id, type: 'card', position: { x, y }, data: { node: n, lang, color, kind, picked: picked === n.id, ...extra }, style: { width: W } });
-    const link = (a: string, b: string, color: string, dashed = false) =>
-      edges.push({ id: `${a}-${b}`, source: a, target: b, type: 'smoothstep', style: { stroke: color, strokeWidth: 3, strokeDasharray: dashed ? '6 6' : undefined } });
-    let height = 0;
-    if (!narrow) {
-      // two tiers of four branches; one orange spine runs from the root down the middle gap to the second tier
-      const MID = 60, colX = (i: number) => (i % 4) * (W + GAP) + (i % 4 >= 2 ? MID - GAP : 0);
-      const span = colX(3) + W, cx = span / 2;
-      const tierY = [130, 0], tall = Math.max(...BRANCHES.slice(0, 4).map((b) => kids(b.id).length));
-      tierY[1] = tierY[0] + DROP + ROW * tall + 60;
-      add(ROOT, cx - W / 2, 0, 'root', ORANGE);
-      nodes.push({ id: 'hub', type: 'dot', position: { x: cx - 6, y: tierY[1] - 56 }, data: {} as Card, selectable: false });
-      link(ROOT.id, 'hub', ORANGE);
-      BRANCHES.forEach((b, i) => {
-        const x = colX(i), y = tierY[i < 4 ? 0 : 1], color = COLORS[b.id] ?? ORANGE;
-        add(b, x, y, 'branch', color, { count: kids(b.id).length });
-        link(i < 4 ? ROOT.id : 'hub', b.id, ORANGE);
-        let prev = b.id;
-        kids(b.id).forEach((k, j) => { add(k, x, y + DROP + ROW * j, 'leaf', color); link(prev, k.id, color); prev = k.id; });
-      });
-    } else {
-      let y = 0;
-      add(ROOT, 0, y, 'root', ORANGE); y += 110;
-      let prev = ROOT.id;
-      BRANCHES.forEach((b) => {
-        const color = COLORS[b.id] ?? ORANGE, list = kids(b.id), isOpen = open === b.id;
-        add(b, 0, y, 'branch', color, { count: list.length, open: isOpen }); link(prev, b.id, ORANGE); prev = b.id; y += 86;
-        if (isOpen) { let p = b.id; list.forEach((k) => { add(k, 28, y, 'leaf', color); link(p, k.id, color, true); p = k.id; y += 80; }); }
-      });
-      height = y + 10;
-    }
-    return { nodes, edges, height };
-  }, [lang, narrow, picked, open]);
+    const add = (n: MapNode, x: number, y: number, kind: Card['kind'], extra: Partial<Card> = {}) =>
+      nodes.push({ id: n.id, type: 'card', position: { x, y }, data: { node: n, lang, kind, picked: picked === n.id, onPick: pick, onToggle: toggle, ...extra }, style: { width: W, pointerEvents: 'all' } });
+    const link = (a: string, b: string, color: string) =>
+      edges.push({ id: `${a}-${b}`, source: a, target: b, type: 'smoothstep', focusable: false, selectable: false, style: { stroke: color, strokeWidth: color === ORANGE ? 3 : 2 } });
+    const colX = (i: number) => (i % 4) * (W + GAP) + (i % 4 >= 2 ? MID - GAP : 0);
+    const span = colX(3) + W, cx = span / 2;
+    const shown = (b: MapNode) => (closed.has(b.id) ? 0 : kids(b.id).length);
+    const tierY = [140, 0];
+    tierY[1] = tierY[0] + DROP + ROW * Math.max(0, ...BRANCHES.slice(0, 4).map(shown)) + 40;
+    add(ROOT, cx - W / 2, 0, 'root');
+    nodes.push({ id: 'hub', type: 'hub', position: { x: cx - 6, y: tierY[1] - 66 }, data: {} as Card, selectable: false, focusable: false });
+    link(ROOT.id, 'hub', ORANGE);
+    BRANCHES.forEach((b, i) => {
+      const x = colX(i), y = tierY[i < 4 ? 0 : 1], open = !closed.has(b.id);
+      add(b, x, y, 'branch', { open });
+      link(i < 4 ? ROOT.id : 'hub', b.id, ORANGE);
+      if (!open) return;
+      let prev = b.id;
+      kids(b.id).forEach((k, j) => { add(k, x, y + DROP + ROW * j, 'leaf'); link(prev, k.id, LEAF_LINE); prev = k.id; });
+    });
+    const bottom = Math.max(...nodes.map((n) => n.position.y)) + 70;
+    return { nodes, edges, aspect: bottom / span };
+  }, [lang, picked, closed]);
 
-  const node = NODES.find((n) => n.id === picked)!;
-  const branch = node.parent && node.parent !== ROOT.id ? NODES.find((n) => n.id === node.parent) : undefined;
-  const color = COLORS[(branch ?? node).id] ?? ORANGE;
+  // refit after a branch opens or closes
+  useEffect(() => { const t = setTimeout(() => rf.current?.fitView({ padding: 36, duration: 300 }), 120); return () => clearTimeout(t); }, [closed, lang, width]);
 
+  if (narrow) return <Accordion lang={lang} />;
   return (
     <div className="sm">
-      <div className="sm-flow" style={narrow ? { height, width: "100%", maxWidth: W + 50 } : undefined}>
+      <div className="sm-flow" ref={box} style={width ? { height: Math.round(Math.min(1700, Math.max(520, (width - 72) * aspect + 72))) } : undefined}>
+        <div className="sm-bar">
+          <button type="button" onClick={() => setClosed(new Set())}>{T.openAll[lang]}</button>
+          <button type="button" onClick={() => setClosed(new Set(BRANCHES.map((b) => b.id)))}>{T.closeAll[lang]}</button>
+        </div>
         <ReactFlow
-          key={narrow ? 'narrow' : 'wide'}
           nodes={nodes} edges={edges} nodeTypes={nodeTypes}
-          fitView={!narrow} fitViewOptions={{ padding: 0.04 }}
-          defaultViewport={narrow ? { x: 6, y: 6, zoom: 1 } : undefined}
-          nodesDraggable={false} nodesConnectable={false} elementsSelectable={false}
-          panOnDrag={!narrow} zoomOnScroll={false} zoomOnPinch={!narrow} zoomOnDoubleClick={false}
-          panOnScroll={false} preventScrolling={false} minZoom={0.3} maxZoom={1.6}
-          onNodeClick={(_, n) => { if (n.type !== 'card') return; setPicked(n.id); if (narrow && n.data.kind === 'branch') setOpen((o) => (o === n.id ? null : n.id)); }}
+          onInit={(i) => { rf.current = i; setTimeout(() => i.fitView({ padding: 36 }), 150); }}
+          fitView fitViewOptions={{ padding: 36 }}
+          nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} nodesFocusable={false} edgesFocusable={false}
+          zoomOnScroll={false} panOnScroll={false} preventScrolling={false} zoomOnDoubleClick={false} minZoom={0.3} maxZoom={1.6}
         >
-          {!narrow && <Background gap={22} size={1.2} color="rgba(20,17,15,.12)" />}
-          {!narrow && <Controls showInteractive={false} />}
+          <Background gap={22} size={1.2} color="rgba(20,17,15,.10)" />
+          <Controls showInteractive={false} />
         </ReactFlow>
       </div>
-      <aside className="sm-detail" style={{ ['--c' as string]: color }} aria-live="polite">
-        <p className="sm-where">{branch ? branch.label[lang] : lang === 'ja' ? '仕組みの全体' : 'The whole system'}</p>
-        <h3>{node.label[lang]}</h3>
-        <p className="sm-rule">{node.rule[lang]}</p>
-        {node.example && <p className="sm-example">{lang === 'ja' ? '例：' : 'e.g. '}{node.example[lang]}</p>}
-        <p className="sm-file">{lang === 'ja' ? 'キットのファイル' : 'File in the kit'}<code>{node.kit}</code></p>
-        {node.parent === undefined || node.parent === ROOT.id ? (
-          <ul className="sm-kids">{kids(node.id).map((k) => <li key={k.id}><button type="button" onClick={() => setPicked(k.id)}>{k.label[lang]}</button></li>)}</ul>
-        ) : null}
-      </aside>
+      <aside className="sm-detail" aria-live="polite"><Detail id={picked} lang={lang} onPick={pick} /></aside>
     </div>
   );
 }
