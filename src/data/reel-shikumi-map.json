@@ -49,8 +49,8 @@
    },
    "tools": [
     {
-     "ja": "AI：Claude Code / Muse",
-     "en": "AI: Claude Code / Muse"
+     "ja": "やる人：AI（Claude Code / Muse）＋人がOK",
+     "en": "Who: AI (Claude Code / Muse) + a person approves"
     },
     {
      "ja": "スキル：自分の手順書（AGENTS.md・01-tejunsho.md）",
@@ -76,6 +76,10 @@
    },
    "tools": [
     {
+     "ja": "やる人：AI",
+     "en": "Who: AI"
+    },
+    {
      "ja": "スキル：media-use（声・文字起こし）",
      "en": "Skill: media-use (voice, transcripts)"
     },
@@ -88,7 +92,7 @@
      "en": "whisper (transcription)"
     }
    ],
-   "kit": "01-tejunsho.md"
+   "kit": "03-sfx-daicho.md"
   },
   {
    "id": "flow-assets",
@@ -102,6 +106,10 @@
     "en": "The AI fetches official footage, logos and icons and records the source; the character's six poses come from an image AI."
    },
    "tools": [
+    {
+     "ja": "やる人：AI",
+     "en": "Who: AI"
+    },
     {
      "ja": "スキル：media-use（画像・ロゴ・アイコン）",
      "en": "Skill: media-use (images, logos, icons)"
@@ -134,6 +142,10 @@
    },
    "tools": [
     {
+     "ja": "やる人：AI",
+     "en": "Who: AI"
+    },
+    {
      "ja": "スキル：hyperframes（動画の組み方）",
      "en": "Skill: hyperframes (how to build a video)"
     },
@@ -165,6 +177,10 @@
    },
    "tools": [
     {
+     "ja": "やる人：AI",
+     "en": "Who: AI"
+    },
+    {
      "ja": "スキル：media-use（効果音を選ぶ）",
      "en": "Skill: media-use (choosing sounds)"
     },
@@ -191,10 +207,14 @@
     "en": "6 Music"
    },
    "rule": {
-    "ja": "声の下に曲を敷く。ひな形は、キット用に合成した曲を音量0.25で最初から最後まで流す。",
-    "en": "Lay the track under the voice. The starter plays the kit's own synthesised track at volume 0.25 from start to end."
+    "ja": "声があるときは声の約21dB下に敷き、頭0.25秒で入り、最後1.5秒で消す。声のないひな形は音量0.25で最初から最後まで流す。",
+    "en": "Under a voice, about 21 dB below it with a 0.25 s fade in and a 1.5 s fade out; the voiceless starter plays it at volume 0.25 from start to end."
    },
    "tools": [
+    {
+     "ja": "やる人：AI",
+     "en": "Who: AI"
+    },
     {
      "ja": "スキル：media-use（音楽）",
      "en": "Skill: media-use (music)"
@@ -218,10 +238,14 @@
     "en": "7 Render and loudness"
    },
    "rule": {
-    "ja": "AIが書き出しを実行する。HyperFrames で縦 1080×1920・30fps の mp4 にし、最後に ffmpeg で全体の音量を −14 LUFS（SNSの基準）にそろえ、すぐ再生できる形（faststart）にする。",
+    "ja": "AIが書き出しを実行する。HyperFrames で縦長（1080×1920）の mp4 にし、最後に ffmpeg で全体の音量を −14 LUFS（SNSの基準）にそろえ、すぐ再生できる形（faststart）にする。",
     "en": "The AI runs the render: a 1080×1920, 30 fps mp4 from HyperFrames, then ffmpeg levels the mix to −14 LUFS and makes it stream-ready (faststart)."
    },
    "tools": [
+    {
+     "ja": "やる人：AI",
+     "en": "Who: AI"
+    },
     {
      "ja": "スキル：hyperframes-cli（書き出し）",
      "en": "Skill: hyperframes-cli (rendering)"
@@ -249,6 +273,10 @@
     "en": "The AI shows every scene on a contact sheet; together with a person it checks clipped or overlapping text, Instagram's UI, loudness, the lines and the facts."
    },
    "tools": [
+    {
+     "ja": "やる人：AI＋人",
+     "en": "Who: AI + a person"
+    },
     {
      "ja": "スキル：hyperframes-cli（場面の静止画）",
      "en": "Skill: hyperframes-cli (frame snapshots)"
@@ -281,6 +309,14 @@
    },
    "tools": [
     {
+     "ja": "やる人：AI＋人",
+     "en": "Who: AI + a person"
+    },
+    {
+     "ja": "スキル：自分の手順書（01-tejunsho.md）",
+     "en": "Skill: your own steps (01-tejunsho.md)"
+    },
+    {
      "ja": "Google ドライブ（動画）",
      "en": "Google Drive (videos)"
     },
@@ -307,6 +343,10 @@
     "en": "Post to Instagram or elsewhere. The caption opens with the gift line (\"Comment <keyword> and I'll DM you <gift>!\") when there is a gift, otherwise with a rephrased hook. Register the keyword and the DM text in a comment-to-DM tool first (the link goes only in the DM)."
    },
    "tools": [
+    {
+     "ja": "やる人：人（文面はAIが用意）",
+     "en": "Who: a person (the AI drafts the text)"
+    },
     {
      "ja": "Instagram",
      "en": "Instagram"
@@ -612,8 +652,8 @@
     "en": "Music"
    },
    "rule": {
-    "ja": "使用許可を確かめた曲だけ。声よりずっと小さく（約21dB下）、頭0.25秒で入り、最後1.5秒で消える。再配布できない曲はGitにも配布物にも入れない。",
-    "en": "Only tracks whose licence was checked. About 21 dB under the voice, a 0.25 s fade in and a 1.5 s fade out. A track that may not be passed on stays out of Git and out of anything shared."
+    "ja": "使用許可を確かめた曲だけ。声があるときは声の約21dB下に敷き、頭0.25秒で入り、最後1.5秒で消す。声のないひな形は音量0.25で最初から最後まで流す。再配布できない曲はGitにも配布物にも入れない。",
+    "en": "Only tracks whose licence was checked. Under a voice, about 21 dB below it with a 0.25 s fade in and a 1.5 s fade out; the voiceless starter plays it at volume 0.25 from start to end. A track that may not be passed on stays out of Git and anything shared."
    },
    "example": {
     "ja": "キットには一から合成したCC0の曲を同梱。",

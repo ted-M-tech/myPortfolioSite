@@ -68,7 +68,7 @@ const HONEST = [
   <section class="mapsec" aria-labelledby="map-h">
     <div class="wrapn">
       <h2 id="map-h"><span class="ja">仕組みの樹形図</span><span class="en">The system as a tree</span></h2>
-      <p class="small hint-js"><span class="wide"><span class="ja">カードに、ルール・AIが使うスキル（「スキル：」の札）と道具・キットのどのファイルに書いてあるかが全部書いてあります。まずは「01 作る流れ」を上から読むと、1本ができるまでがわかります。枝の「−」で閉じて「＋」で開けます。</span><span class="en">Each card shows its rule, the skill the AI uses ("Skill:" tags), the tools and the kit file that holds it. Read "01 How a film is made" top to bottom first. Close or open a branch with its −/+.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
+      <p class="small hint-js"><span class="wide"><span class="ja">カードに、ルール・やる人（オレンジの札）・AIが使うスキル（黒の「スキル：」の札）・道具・キットのどのファイルに書いてあるかが全部書いてあります。まずは「01 作る流れ」を上から読むと、1本ができるまでがわかります。枝の「−」で閉じて「＋」で開けます。</span><span class="en">Each card shows its rule, who does it (orange tag), the skill the AI uses (dark "Skill:" tag), the tools and the kit file that holds it. Read "01 How a film is made" top to bottom first. Close or open a branch with its −/+.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
     </div>
     <div class="mapwrap"><SystemMap client:only="react" /></div>
     <noscript><style>.mapwrap, .copy, .hint-js { display: none; }</style></noscript>
@@ -186,8 +186,10 @@ const HONEST = [
   :global(.sm-bar) { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
   :global(.sm-bar-bottom) { top: auto; bottom: 12px; }
   :global(.sm-file span) { white-space: nowrap; }
-  :global(.sm-file code) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  :global(.sm-tools li.sm-skill), :global(.sm-tools li.sm-ai) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  :global(.sm-file code) { word-break: break-all; }
+  :global(.sm-flow) { scroll-margin-top: 100px; }
+  :global(.sm-tools li.sm-skill) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  :global(.sm-tools li.sm-ai) { background: var(--accent); border-color: var(--accent); color: #fff; }
   :global(.sm-bar button) { font: 700 13px/1 "Noto Sans JP", Geist, sans-serif; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
   :global(.sm-bar button:hover) { border-color: var(--ink); }
   :global(.sm-card) { box-sizing: border-box; width: 300px; padding: 14px 16px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line-strong); color: var(--ink); font-family: "Noto Sans JP", Geist, sans-serif; }

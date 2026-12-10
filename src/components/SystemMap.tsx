@@ -52,7 +52,7 @@ function Body({ node, lang }: { node: MapNode; lang: Lang }) {
     <>
       <p className="sm-rule">{node.rule[lang]}</p>
       {node.example && <p className="sm-example">{T.eg[lang]}{node.example[lang]}</p>}
-      {node.tools && node.tools.length > 0 && <ul className="sm-tools">{node.tools.map((t, i) => <li key={i} className={/^(スキル：|Skill: )/.test(t[lang]) ? 'sm-skill' : t[lang].startsWith('AI') ? 'sm-ai' : undefined}>{t[lang]}</li>)}</ul>}
+      {node.tools && node.tools.length > 0 && <ul className="sm-tools">{node.tools.map((t, i) => <li key={i} className={/^(スキル：|Skill: )/.test(t[lang]) ? 'sm-skill' : /^(やる人：|Who: )/.test(t[lang]) ? 'sm-ai' : undefined}>{t[lang]}</li>)}</ul>}
       <p className="sm-file"><span>{T.file[lang]}</span><code>{node.kit}</code></p>
     </>
   );
@@ -133,10 +133,10 @@ function Flow({ lang, width }: { lang: Lang; width: number }) {
   // the tree is shown at full size, so it is a static picture: no pan or zoom, the page scrolls over it
   const bar = (<>
     <button type="button" onClick={() => setClosed(new Set())}>{T.openAll[lang]}</button>
-    <button type="button" onClick={() => setClosed(new Set(BRANCHES.map((b) => b.id)))}>{T.closeAll[lang]}</button>
+    <button type="button" onClick={(e) => { const frame = e.currentTarget.closest('.sm-flow'); setClosed(new Set(BRANCHES.map((b) => b.id))); requestAnimationFrame(() => frame?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }}>{T.closeAll[lang]}</button>
   </>);
   return (
-    <div className="sm-flow" style={{ height: Math.round(Math.min(7000, Math.max(560, (Math.min(width - 72, span) * aspect) + 72))) }}>
+    <div className="sm-flow" style={{ height: Math.round(Math.min(9000, Math.max(560, (Math.min(width - 72, span) * aspect) + 72))) }}>
       <div className="sm-bar">{bar}</div>
       <ReactFlow
         nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 36 }}
