@@ -20,13 +20,19 @@
     "check:i18n": "python3 scripts/check-i18n.py"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@xyflow/react": "^13.0.3",
     "astro": "^7.1.1",
     "fast-xml-parser": "^5.11.1",
     "parse5": "^7.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "stripe": "^22.6.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^5.7.3",
     "wrangler": "^4.112.0"
   }
