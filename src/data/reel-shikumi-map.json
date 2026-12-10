@@ -207,7 +207,7 @@
     "en": "6 Music"
    },
    "rule": {
-    "ja": "声があるときは声の約21dB下に敷き、頭0.25秒で入り、最後1.5秒で消す。声のないひな形は音量0.25で最初から最後まで流す。",
+    "ja": "声があるときは声の約21dB下に敷き、頭0.25秒で入り、最後1.5秒で消す。声のないひな形は音量25%で最初から最後まで流す。",
     "en": "Under a voice, about 21 dB below it with a 0.25 s fade in and a 1.5 s fade out; the voiceless starter plays it at volume 0.25 from start to end."
    },
    "tools": [
@@ -339,7 +339,7 @@
     "en": "10 Post"
    },
    "rule": {
-    "ja": "Instagram などに投稿する。キャプションの1行目は、特典がある回は「「キーワード」とコメントで、○○をDMで送るよ！」、ない回はフックの言い換え。特典を送るなら、コメント自動DMツールにキーワードとDMの文面を先に登録する（リンクはDMにだけ）。",
+    "ja": "Instagram などに投稿する。キャプションの1行目は、特典がある回は『「キーワード」とコメントで、○○をDMで送るよ！』、ない回はフックの言い換え。特典を送るなら、コメント自動DMツールにキーワードとDMの文面を先に登録する（リンクはDMにだけ）。",
     "en": "Post to Instagram or elsewhere. The caption opens with the gift line (\"Comment <keyword> and I'll DM you <gift>!\") when there is a gift, otherwise with a rephrased hook. Register the keyword and the DM text in a comment-to-DM tool first (the link goes only in the DM)."
    },
    "tools": [
@@ -652,7 +652,7 @@
     "en": "Music"
    },
    "rule": {
-    "ja": "使用許可を確かめた曲だけ。声があるときは声の約21dB下に敷き、頭0.25秒で入り、最後1.5秒で消す。声のないひな形は音量0.25で最初から最後まで流す。再配布できない曲はGitにも配布物にも入れない。",
+    "ja": "使用許可を確かめた曲だけ。声があるときは声の約21dB下に敷き、頭0.25秒で入り、最後1.5秒で消す。声のないひな形は音量25%で最初から最後まで流す。再配布できない曲はGitにも配布物にも入れない。",
     "en": "Only tracks whose licence was checked. Under a voice, about 21 dB below it with a 0.25 s fade in and a 1.5 s fade out; the voiceless starter plays it at volume 0.25 from start to end. A track that may not be passed on stays out of Git and anything shared."
    },
    "example": {
