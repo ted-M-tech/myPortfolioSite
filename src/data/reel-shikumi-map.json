@@ -303,8 +303,8 @@
     "en": "10 Post"
    },
    "rule": {
-    "ja": "Instagram などに投稿する。キャプションの1行目はフックと同じ言葉。特典を送るなら、コメント自動DMツールにキーワードとDMの文面を先に登録する（リンクはDMにだけ）。",
-    "en": "Post to Instagram or elsewhere; the caption's first line repeats the hook. If you send a gift, register the keyword and the DM text in a comment-to-DM tool first (the link goes only in the DM)."
+    "ja": "Instagram などに投稿する。キャプションの1行目は、特典がある回は「「キーワード」とコメントで、○○をDMで送るよ！」、ない回はフックの言い換え。特典を送るなら、コメント自動DMツールにキーワードとDMの文面を先に登録する（リンクはDMにだけ）。",
+    "en": "Post to Instagram or elsewhere. The caption opens with the gift line (\"Comment <keyword> and I'll DM you <gift>!\") when there is a gift, otherwise with a rephrased hook. Register the keyword and the DM text in a comment-to-DM tool first (the link goes only in the DM)."
    },
    "tools": [
     {
