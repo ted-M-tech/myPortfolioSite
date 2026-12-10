@@ -89,50 +89,18 @@
     "en": "Materials"
    },
    "rule": {
-    "ja": "動画の材料がそろう：声と、映像・アイコン・キャラ。",
-    "en": "The ingredients are ready: the voice, footage, icons and the character."
+    "ja": "動画の材料がそろう：映像・アイコン・キャラと、声。",
+    "en": "The ingredients are ready: footage, icons, the character and the voice."
    },
    "kit": "01-tejunsho.md"
-  },
-  {
-   "id": "flow-voice",
-   "parent": "flow-ph-make",
-   "icon": "microphone",
-   "label": {
-    "ja": "② 声・台本",
-    "en": "2 Voice and script"
-   },
-   "rule": {
-    "ja": "AIが1行ずつ声を作り、文字起こしでセリフと合っているか確かめる。字幕も同じ言葉にする。",
-    "en": "The AI makes the voice line by line and checks it against the script with a transcript; captions use the same words."
-   },
-   "tools": [
-    {
-     "ja": "やる人：AI",
-     "en": "Who: AI"
-    },
-    {
-     "ja": "スキル：media-use（声・文字起こし）",
-     "en": "Skill: media-use (voice, transcripts)"
-    },
-    {
-     "ja": "自分の声 / AI音声（Gemini TTS など）",
-     "en": "your voice / AI voice (e.g. Gemini TTS)"
-    },
-    {
-     "ja": "whisper（文字起こし）",
-     "en": "whisper (transcription)"
-    }
-   ],
-   "kit": "03-sfx-daicho.md"
   },
   {
    "id": "flow-assets",
    "parent": "flow-ph-make",
    "icon": "images",
    "label": {
-    "ja": "③ 素材",
-    "en": "3 Materials"
+    "ja": "② 素材",
+    "en": "2 Materials"
    },
    "rule": {
     "ja": "AIが公式の映像・ロゴ・アイコンを取ってきて、出典を記録する。キャラは画像生成AIで6ポーズ作る。",
@@ -161,6 +129,38 @@
     }
    ],
    "kit": "05-sozai-atsume.md"
+  },
+  {
+   "id": "flow-voice",
+   "parent": "flow-ph-make",
+   "icon": "microphone",
+   "label": {
+    "ja": "③ 声・台本",
+    "en": "3 Voice and script"
+   },
+   "rule": {
+    "ja": "AIが1行ずつ声を作り、文字起こしでセリフと合っているか確かめる。字幕も同じ言葉にする。",
+    "en": "The AI makes the voice line by line and checks it against the script with a transcript; captions use the same words."
+   },
+   "tools": [
+    {
+     "ja": "やる人：AI",
+     "en": "Who: AI"
+    },
+    {
+     "ja": "スキル：media-use（声・文字起こし）",
+     "en": "Skill: media-use (voice, transcripts)"
+    },
+    {
+     "ja": "自分の声 / AI音声（Gemini TTS など）",
+     "en": "your voice / AI voice (e.g. Gemini TTS)"
+    },
+    {
+     "ja": "whisper（文字起こし）",
+     "en": "whisper (transcription)"
+    }
+   ],
+   "kit": "03-sfx-daicho.md"
   },
   {
    "id": "flow-ph-build",

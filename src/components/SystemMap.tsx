@@ -6,7 +6,7 @@
 // docs/system-map.json) and src/data/reel-shikumi-icons.json (Phosphor, MIT). Do not edit either by hand.
 // Phones: a plain accordion (no canvas), so swiping always scrolls the page.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ReactFlow, ReactFlowProvider, Background, Controls, Handle, Position, useNodesInitialized, useReactFlow, type Node, type Edge, type NodeProps } from '@xyflow/react';
+import { ReactFlow, ReactFlowProvider, Background, Controls, Handle, Position, useReactFlow, type Node, type Edge, type NodeProps } from '@xyflow/react';
 import '@xyflow/react/style.css';
 import map from '../data/reel-shikumi-map.json';
 import icons from '../data/reel-shikumi-icons.json';
@@ -116,8 +116,8 @@ function CardNode({ data }: NodeProps<Node<Card>>) {
 }
 const nodeTypes = { card: CardNode };
 
-const PAD = { top: 76, bottom: 40, left: 40, right: 40 };   // room for the button bar at the top
-const RW = 260, BW = 240, W = 220, GAP = 26, CGAP = 18, BRANCH_GAP = 120, ROW_GAP = 40, CELL_GAP = 16, STEP_GAP = 14, COLS = 2, ORANGE = '#de4513', LINE = '#c9c2b8';
+const PAD = { top: 40, bottom: 40, left: 40, right: 40 };
+const RW = 260, BW = 240, W = 240, GAP = 26, CGAP = 18, BRANCH_GAP = 120, ROW_GAP = 40, CELL_GAP = 16, STEP_GAP = 14, COLS = 2, ORANGE = '#de4513', LINE = '#c9c2b8';
 const width = (k: Kind) => (k === 'root' ? RW : k === 'branch' ? BW : W);
 
 function Flow({ lang }: { lang: Lang }) {
@@ -125,12 +125,22 @@ function Flow({ lang }: { lang: Lang }) {
   const [detail, setDetail] = useState<Set<string>>(new Set());          // cards start compact
   const [heights, setHeights] = useState<Record<string, number>>({});
   const [tick, setTick] = useState(0);
+  const ready = tick > 0;   // cards have been measured at least once (useNodesInitialized never fires for these controlled nodes)
   const rf = useReactFlow<Node<Card>, Edge>();
-  const ready = useNodesInitialized();
   const moved = useRef(false), auto = useRef(false);
   const cam = (p: Promise<boolean> | undefined) => { auto.current = true; void Promise.resolve(p).finally(() => { auto.current = false; }); };
-  const toggle = (id: string) => setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const toggleDetail = (id: string) => setDetail((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = (id: string) => { moved.current = true; setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
+  const [focus, setFocus] = useState<string | null>(null);
+  const toggleDetail = (id: string) => { moved.current = true; setDetail((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else { n.add(id); if (kids(id).length) setFocus(id); } return n; }); };
+  // a stage just opened: bring it and its step cards into view at a readable zoom
+  useEffect(() => {
+    if (!focus) return;
+    const t = setTimeout(() => {
+      const ids = [focus, ...kids(focus).map((k) => k.id)].map((id) => ({ id }));
+      cam(rf.fitView({ nodes: ids, padding: 60, maxZoom: 0.9, duration: 450 })); setFocus(null);
+    }, 520);
+    return () => clearTimeout(t);
+  }, [focus]);
 
   const { nodes, edges } = useMemo(() => {
     const nodes: Node<Card>[] = [], edges: Edge[] = [];
@@ -161,11 +171,12 @@ function Flow({ lang }: { lang: Lang }) {
           let ry = y;
           gridRows(b).forEach((row) => {
             row.forEach((k, c) => {
-              const x = dir > 0 ? bx + BW + GAP + c * (W + CGAP) : bx - GAP - W - c * (W + CGAP);
+              // items read left to right on both sides: on the left the grid is mirrored, so the branch joins the last one
+              const x = dir > 0 ? bx + BW + GAP + c * (W + CGAP) : bx - GAP - W - (row.length - 1 - c) * (W + CGAP);
               add(k, x, ry, isStage(k) ? 'stage' : 'leaf');
-              // the first column hangs off the branch on a curve; the second continues from its neighbour
-              if (c === 0) link(b.id, k.id, out, inn, isStage(k) ? ORANGE : LINE, 'default', isStage(k) ? 2.5 : 2);
-              else link(row[c - 1].id, k.id, out, inn, isStage(k) ? ORANGE : LINE, 'straight', isStage(k) ? 2.5 : 2);
+              const color = isStage(k) ? ORANGE : LINE, w = isStage(k) ? 2.5 : 2;
+              if (dir > 0) { if (c === 0) link(b.id, k.id, out, inn, color, 'default', w); else link(row[c - 1].id, k.id, out, inn, color, 'straight', w); }
+              else { if (c === row.length - 1) link(b.id, k.id, out, inn, color, 'default', w); else link(row[c + 1].id, k.id, out, inn, color, 'straight', w); }
               if (isStage(k) && detail.has(k.id)) {
                 let sy = ry + h(k.id, 150) + STEP_GAP, up = k.id;
                 kids(k.id).forEach((st) => { add(st, x, sy, 'step'); link(up, st.id, 'sb', 'tt', LINE, 'straight'); up = st.id; sy += h(st.id, 150) + STEP_GAP; });
@@ -199,24 +210,26 @@ function Flow({ lang }: { lang: Lang }) {
     return () => clearTimeout(t);
   }, [ready, heights, lang]);
 
-  const allDetail = detail.size > 0;
+  const DETAILABLE = useMemo(() => NODES.filter((n) => n.parent && n.parent !== ROOT.id).map((n) => n.id), []);
+  const allDetail = DETAILABLE.every((id) => detail.has(id));
   return (
-    <div className="sm-flow">
+    <>
       <div className="sm-bar">
         <button type="button" onClick={() => cam(rf.fitView({ padding: PAD, maxZoom: 1, duration: 400 }))}>{T.whole[lang]}</button>
-        <button type="button" onClick={() => setDetail(allDetail ? new Set() : new Set(NODES.filter((n) => n.parent && n.parent !== ROOT.id).map((n) => n.id)))}>{(allDetail ? T.detailsOff : T.detailsOn)[lang]}</button>
+        <button type="button" onClick={() => setDetail(allDetail ? new Set() : new Set(DETAILABLE))}>{(allDetail ? T.detailsOff : T.detailsOn)[lang]}</button>
       </div>
+      <div className="sm-flow">
       <ReactFlow
         nodes={nodes} edges={edges} nodeTypes={nodeTypes}
         nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} nodesFocusable={false} edgesFocusable={false}
-        fitView fitViewOptions={{ padding: PAD, maxZoom: 1 }}
         onMoveStart={() => { if (!auto.current) moved.current = true; }}
         panOnDrag zoomOnPinch zoomOnScroll={false} panOnScroll={false} preventScrolling={false} zoomOnDoubleClick={false} minZoom={0.15} maxZoom={1.4}
       >
         <Background gap={22} size={1.2} color="rgba(20,17,15,.10)" />
         <Controls showInteractive={false} position="top-left" />
       </ReactFlow>
-    </div>
+      </div>
+    </>
   );
 }
 
