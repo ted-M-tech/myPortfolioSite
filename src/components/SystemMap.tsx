@@ -1,9 +1,9 @@
-// The reel system as a mind map that explains itself: the root brief in the middle, eight branches out to the left and
-// right on curved lines, and each branch's items in one row running outward ("01 How a film is made" reads ① → ⑩ as a
-// timeline). Every card carries an icon, its rule, who does it, the AI's skill, the tools and the kit file.
-// The only React on the site: one client-only island on /guides/reel-shikumi.
-// Data: src/data/reel-shikumi-map.json (generated from tetsuya-creative-motions docs/system-map.json) and
-// src/data/reel-shikumi-icons.json (Phosphor, MIT; scripts/reel-shikumi-icons.mjs). Do not edit either by hand.
+// The reel system as a mind map: the root brief in the middle, eight branches out to the left and right on curved lines,
+// each branch's items in one row running outward. "How a film is made" has five stages in a row, each with its steps
+// hanging below. Everything starts open but compact (icon, name, who does it, the AI's skill), so the whole picture fits;
+// clicking a card opens its details (rule, tools, kit file). The only React on the site: one client-only island on
+// /guides/reel-shikumi. Data: src/data/reel-shikumi-map.json (generated from tetsuya-creative-motions
+// docs/system-map.json) and src/data/reel-shikumi-icons.json (Phosphor, MIT). Do not edit either by hand.
 // Phones: a plain accordion (no canvas), so swiping always scrolls the page.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ReactFlow, ReactFlowProvider, Background, Controls, Handle, Position, useNodesInitialized, useReactFlow, type Node, type Edge, type NodeProps } from '@xyflow/react';
@@ -15,22 +15,21 @@ type Lang = 'ja' | 'en';
 type Text = { ja: string; en: string };
 type MapNode = { id: string; parent?: string; icon?: string; label: Text; rule: Text; example?: Text; tools?: Text[]; kit: string };
 type Side = 'left' | 'right';
-type Card = { node: MapNode; lang: Lang; kind: 'root' | 'branch' | 'leaf'; side?: Side; open?: boolean; onToggle?: (id: string) => void };
+type Kind = 'root' | 'branch' | 'leaf' | 'stage' | 'step';
+type Card = { node: MapNode; lang: Lang; kind: Kind; open?: boolean; detail: boolean; onToggle?: (id: string) => void; onDetail?: (id: string) => void };
 
 const NODES = map.nodes as MapNode[];
 const ROOT = NODES.find((n) => !n.parent)!;
 const BRANCHES = NODES.filter((n) => n.parent === ROOT.id);
 const kids = (id: string) => NODES.filter((n) => n.parent === id);
-
-// right: the making flow first (its long timeline row), then sound, tempo, storage; left: the account, series, form, materials
 const LEFT = new Set(['account', 'series', 'form', 'materials']);
 // numbers follow the reading order on screen: the right side top to bottom (01–04), then the left side (05–08)
 const ORDER = [...BRANCHES.filter((b) => !LEFT.has(b.id)), ...BRANCHES.filter((b) => LEFT.has(b.id))];
 const num = (id: string) => String(ORDER.findIndex((b) => b.id === id) + 1).padStart(2, '0');
 const T = {
   eg: { ja: '例：', en: 'e.g. ' }, file: { ja: 'キットのファイル', en: 'In the kit' },
-  openAll: { ja: 'すべて開く', en: 'Open all' }, closeAll: { ja: 'すべて閉じる', en: 'Close all' }, whole: { ja: '全体を見る', en: 'Fit all' },
-  open: { ja: '開く', en: 'Open' }, close: { ja: '閉じる', en: 'Close' },
+  whole: { ja: '全体を見る', en: 'Fit all' }, detailsOn: { ja: '詳細を全部開く', en: 'Show all details' }, detailsOff: { ja: '詳細を閉じる', en: 'Hide details' },
+  open: { ja: '開く', en: 'Open' }, close: { ja: '閉じる', en: 'Close' }, more: { ja: '詳しく', en: 'Details' },
 };
 
 function Icon({ name, size = 22 }: { name?: string; size?: number }) {
@@ -61,137 +60,173 @@ function useNarrow() {
   return narrow;
 }
 
-const tagClass = (s: string) => (/^(スキル：|Skill: )/.test(s) ? 'sm-skill' : /^(やる人：|Who: )/.test(s) ? 'sm-ai' : undefined);
+const isSkill = (s: string) => /^(スキル：|Skill: )/.test(s), isWho = (s: string) => /^(やる人：|Who: )/.test(s);
+const tagClass = (s: string) => (isSkill(s) ? 'sm-skill' : isWho(s) ? 'sm-ai' : undefined);
+const Tags = ({ list, lang }: { list: Text[]; lang: Lang }) =>
+  list.length ? <ul className="sm-tools">{list.map((t, i) => <li key={i} className={tagClass(t[lang])}>{t[lang]}</li>)}</ul> : null;
 
-// what every card says, on the canvas and in the phone list alike
+// the full card text, on the canvas (when opened) and in the phone list
 function Body({ node, lang }: { node: MapNode; lang: Lang }) {
   return (
     <>
       <p className="sm-rule">{node.rule[lang]}</p>
       {node.example && <p className="sm-example">{T.eg[lang]}{node.example[lang]}</p>}
-      {node.tools && node.tools.length > 0 && <ul className="sm-tools">{node.tools.map((t, i) => <li key={i} className={tagClass(t[lang])}>{t[lang]}</li>)}</ul>}
+      {node.tools && <Tags list={node.tools} lang={lang} />}
       <p className="sm-file"><span>{T.file[lang]}</span><code>{node.kit}</code></p>
     </>
   );
 }
 
-// handles sit level with the card titles, so a row of top-aligned cards is joined by straight horizontal lines
-const H = (type: 'source' | 'target', pos: Position, id: string) => <Handle type={type} position={pos} id={id} className="sm-h" isConnectable={false} style={{ top: 34 }} />;
+const H = (type: 'source' | 'target', pos: Position, id: string, top?: number) =>
+  <Handle type={type} position={pos} id={id} className="sm-h" isConnectable={false} style={top === undefined ? undefined : { top }} />;
 function CardNode({ data }: NodeProps<Node<Card>>) {
-  const { node, lang, kind, open, onToggle } = data;
+  const { node, lang, kind, open, detail, onToggle, onDetail } = data;
+  const compact = kind !== 'root' && kind !== 'branch' && !detail;
+  const keyTags = (node.tools ?? []).filter((t) => isWho(t[lang]) || isSkill(t[lang]));
   return (
-    <div className={`sm-card sm-${kind}`} onClick={kind === 'branch' ? () => onToggle?.(node.id) : undefined}>
-      {H('target', Position.Left, 'tl')}{H('target', Position.Right, 'tr')}{H('source', Position.Left, 'sl')}{H('source', Position.Right, 'sr')}
+    <div className={`sm-card sm-${kind}${compact ? ' sm-compact' : ''}`} onClick={() => (kind === 'branch' ? onToggle?.(node.id) : kind !== 'root' ? onDetail?.(node.id) : undefined)}>
+      {H('target', Position.Left, 'tl', 30)}{H('target', Position.Right, 'tr', 30)}{H('source', Position.Left, 'sl', 30)}{H('source', Position.Right, 'sr', 30)}
+      {H('target', Position.Top, 'tt')}{H('source', Position.Bottom, 'sb')}
       <div className="sm-head">
-        <span className="sm-ico"><Icon name={node.icon} size={kind === 'leaf' ? 22 : 26} /></span>
+        <span className="sm-ico"><Icon name={node.icon} size={kind === 'step' || kind === 'leaf' ? 20 : 26} /></span>
         <span className="sm-title">
           {kind === 'branch' && <span className="sm-num">{num(node.id)}</span>}
+          {kind === 'stage' && <span className="sm-num">STAGE</span>}
           <span className="sm-label">{node.label[lang]}</span>
         </span>
         {kind === 'branch' && kids(node.id).length > 0 && (
           <button type="button" className="sm-toggle nodrag" onClick={(e) => { e.stopPropagation(); onToggle?.(node.id); }} aria-expanded={open}
             aria-label={`${node.label[lang]}：${(open ? T.close : T.open)[lang]}`}>{open ? '−' : '+'}</button>
         )}
+        {kind !== 'root' && kind !== 'branch' && (
+          <button type="button" className="sm-more-btn nodrag" onClick={(e) => { e.stopPropagation(); onDetail?.(node.id); }} aria-expanded={detail}
+            aria-label={`${node.label[lang]}：${T.more[lang]}`}>{detail ? '−' : 'i'}</button>
+        )}
       </div>
-      <Body node={node} lang={lang} />
+      {compact ? (
+        <>
+          {kind === 'stage' && <p className="sm-rule">{node.rule[lang]}</p>}
+          {kind === 'stage'
+            ? <ol className="sm-steps">{kids(node.id).map((st) => <li key={st.id}><Icon name={st.icon} size={15} /><span>{st.label[lang]}</span></li>)}</ol>
+            : <Tags list={keyTags} lang={lang} />}
+        </>
+      ) : (kind === 'root' || kind === 'branch') ? <p className="sm-rule">{node.rule[lang]}</p> : <Body node={node} lang={lang} />}
     </div>
   );
 }
 const nodeTypes = { card: CardNode };
 
 const PAD = { top: 76, bottom: 40, left: 40, right: 40 };   // room for the button bar at the top
-const W = 280, GAP = 34, BRANCH_GAP = 150, ROW_GAP = 36, ORANGE = '#de4513', LEAF_LINE = '#c9c2b8';
+const RW = 260, BW = 240, W = 220, GAP = 26, CGAP = 18, BRANCH_GAP = 120, ROW_GAP = 40, CELL_GAP = 16, STEP_GAP = 14, COLS = 2, ORANGE = '#de4513', LINE = '#c9c2b8';
+const width = (k: Kind) => (k === 'root' ? RW : k === 'branch' ? BW : W);
 
 function Flow({ lang }: { lang: Lang }) {
-  // starts with every branch closed: the root and the eight branches are readable at once; a branch opens where you click
-  const [closed, setClosed] = useState<Set<string>>(() => new Set(BRANCHES.map((b) => b.id)));
-  const closedRef = useRef(closed); closedRef.current = closed;
+  const [closed, setClosed] = useState<Set<string>>(new Set());          // branches start open: the whole picture first
+  const [detail, setDetail] = useState<Set<string>>(new Set());          // cards start compact
   const [heights, setHeights] = useState<Record<string, number>>({});
-  const [tick, setTick] = useState(0);            // bumps when React Flow measures new card sizes
-  const [focus, setFocus] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
   const rf = useReactFlow<Node<Card>, Edge>();
   const ready = useNodesInitialized();
-  const moved = useRef(false);   // once the reader pans or zooms (drag, pinch, +/−), the view is theirs
-  const auto = useRef(false);    // true while our own camera move runs
+  const moved = useRef(false), auto = useRef(false);
   const cam = (p: Promise<boolean> | undefined) => { auto.current = true; void Promise.resolve(p).finally(() => { auto.current = false; }); };
-  const core = useMemo(() => [{ id: ROOT.id }, ...BRANCHES.map((b) => ({ id: b.id }))], []);
-  const toggle = (id: string) => { const opening = closedRef.current.has(id); if (opening) setFocus(id); setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
+  const toggle = (id: string) => setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggleDetail = (id: string) => setDetail((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const { nodes, edges, rows } = useMemo(() => {
-    const nodes: Node<Card>[] = [], edges: Edge[] = [], rows: Record<string, { x: number; y: number; h: number; dir: number }> = {};
-    const h = (id: string, guess: number) => heights[`${id}:${lang}`] ?? guess;
-    const add = (n: MapNode, x: number, y: number, kind: Card['kind'], extra: Partial<Card> = {}) =>
-      nodes.push({ id: n.id, type: 'card', position: { x, y }, data: { node: n, lang, kind, onToggle: toggle, ...extra }, style: { width: W, pointerEvents: 'all' } });
-    const link = (a: string, b: string, side: Side, color: string, type: string) =>
-      edges.push({ id: `${a}-${b}`, source: a, target: b, sourceHandle: side === 'right' ? 'sr' : 'sl', targetHandle: side === 'right' ? 'tl' : 'tr',
-        type, focusable: false, selectable: false, style: { stroke: color, strokeWidth: color === ORANGE ? 3.5 : 2 } });
+  const { nodes, edges } = useMemo(() => {
+    const nodes: Node<Card>[] = [], edges: Edge[] = [];
+    const key = (id: string) => `${id}:${lang}:${detail.has(id) ? 1 : 0}`;
+    const h = (id: string, guess: number) => heights[key(id)] ?? guess;
+    const add = (n: MapNode, x: number, y: number, kind: Kind, extra: Partial<Card> = {}) =>
+      nodes.push({ id: n.id, type: 'card', position: { x, y }, data: { node: n, lang, kind, detail: detail.has(n.id), onToggle: toggle, onDetail: toggleDetail, ...extra }, style: { width: width(kind), pointerEvents: 'all' } });
+    const link = (a: string, b: string, sh: string, th: string, color: string, type: string, w = 2) =>
+      edges.push({ id: `${a}-${b}`, source: a, target: b, sourceHandle: sh, targetHandle: th, type, focusable: false, selectable: false, style: { stroke: color, strokeWidth: w } });
     const side = (b: MapNode): Side => (LEFT.has(b.id) ? 'left' : 'right');
-    const rowH = (b: MapNode) => Math.max(h(b.id, 170), ...(closed.has(b.id) ? [] : kids(b.id).map((k) => h(k.id, 320))));
-    const columns = (s: Side) => BRANCHES.filter((b) => side(b) === s);
+    const isStage = (k: MapNode) => kids(k.id).length > 0;
+    // a cell: the item card, plus (for a stage opened for details) its step cards below it
+    const cellH = (k: MapNode) => h(k.id, isStage(k) ? 150 : 90) + (isStage(k) && detail.has(k.id) ? kids(k.id).reduce((a, st) => a + STEP_GAP + h(st.id, 150), 0) : 0);
+    const gridRows = (b: MapNode) => { const ks = kids(b.id), rows: MapNode[][] = []; for (let i = 0; i < ks.length; i += COLS) rows.push(ks.slice(i, i + COLS)); return rows; };
+    const rowH = (b: MapNode) => Math.max(h(b.id, 120), closed.has(b.id) ? 0 : gridRows(b).reduce((a, r) => a + Math.max(...r.map(cellH)) + CELL_GAP, -CELL_GAP));
+    const columns = (s: Side) => ORDER.filter((b) => side(b) === s);
     const total = (s: Side) => columns(s).reduce((a, b) => a + rowH(b) + ROW_GAP, -ROW_GAP);
-    const rootH = h(ROOT.id, 200);
-    add(ROOT, -W / 2, -rootH / 2, 'root');
+    add(ROOT, -RW / 2, -h(ROOT.id, 190) / 2, 'root');
     for (const s of ['right', 'left'] as Side[]) {
       let y = -total(s) / 2;
+      const [out, inn] = s === 'right' ? ['sr', 'tl'] : ['sl', 'tr'], dir = s === 'right' ? 1 : -1;
       for (const b of columns(s)) {
-        const open = !closed.has(b.id), dir = s === 'right' ? 1 : -1;
-        const bx = dir > 0 ? W / 2 + BRANCH_GAP : -W / 2 - BRANCH_GAP - W;
-        add(b, bx, y, 'branch', { open, side: s });
-        link(ROOT.id, b.id, s, ORANGE, 'default');
-        rows[b.id] = { x: bx, y, h: rowH(b), dir };
+        const open = !closed.has(b.id);
+        const bx = dir > 0 ? RW / 2 + BRANCH_GAP : -RW / 2 - BRANCH_GAP - BW;
+        add(b, bx, y, 'branch', { open });
+        link(ROOT.id, b.id, out, inn, ORANGE, 'default', 3.5);
         if (open) {
-          let prev = b.id;
-          kids(b.id).forEach((k, j) => { add(k, bx + dir * (W + GAP) * (j + 1), y, 'leaf', { side: s }); link(prev, k.id, s, LEAF_LINE, 'straight'); prev = k.id; });
+          let ry = y;
+          gridRows(b).forEach((row) => {
+            row.forEach((k, c) => {
+              const x = dir > 0 ? bx + BW + GAP + c * (W + CGAP) : bx - GAP - W - c * (W + CGAP);
+              add(k, x, ry, isStage(k) ? 'stage' : 'leaf');
+              // the first column hangs off the branch on a curve; the second continues from its neighbour
+              if (c === 0) link(b.id, k.id, out, inn, isStage(k) ? ORANGE : LINE, 'default', isStage(k) ? 2.5 : 2);
+              else link(row[c - 1].id, k.id, out, inn, isStage(k) ? ORANGE : LINE, 'straight', isStage(k) ? 2.5 : 2);
+              if (isStage(k) && detail.has(k.id)) {
+                let sy = ry + h(k.id, 150) + STEP_GAP, up = k.id;
+                kids(k.id).forEach((st) => { add(st, x, sy, 'step'); link(up, st.id, 'sb', 'tt', LINE, 'straight'); up = st.id; sy += h(st.id, 150) + STEP_GAP; });
+              }
+            });
+            ry += Math.max(...row.map(cellH)) + CELL_GAP;
+          });
         }
         y += rowH(b) + ROW_GAP;
       }
     }
-    return { nodes, edges, rows };
-  }, [lang, closed, heights]);
+    return { nodes, edges };
+  }, [lang, closed, detail, heights]);
 
-  // cards are measured a moment after they render: look again shortly after every layout
+  // cards are measured a moment after they render: look again shortly after every layout, then lay out from real heights
   useEffect(() => { const a = setTimeout(() => setTick((t) => t + 1), 120), b = setTimeout(() => setTick((t) => t + 1), 450); return () => { clearTimeout(a); clearTimeout(b); }; }, [nodes]);
-  // second pass: lay out again from the cards' real heights (they depend on the text and the language)
   useEffect(() => {
     const next: Record<string, number> = { ...heights }; let changed = false;
-    for (const n of nodes) { const v = rf.getInternalNode(n.id)?.measured?.height || (document.querySelector(`.react-flow__node[data-id="${n.id}"]`) as HTMLElement | null)?.offsetHeight; const k = `${n.id}:${lang}`; if (v && Math.abs((next[k] ?? 0) - v) > 1) { next[k] = v; changed = true; } }
+    for (const n of nodes) {
+      const v = rf.getInternalNode(n.id)?.measured?.height || (document.querySelector(`.react-flow__node[data-id="${n.id}"]`) as HTMLElement | null)?.offsetHeight;
+      const k = `${n.id}:${lang}:${detail.has(n.id) ? 1 : 0}`;
+      if (v && Math.abs((next[k] ?? 0) - v) > 1) { next[k] = v; changed = true; }
+    }
     if (changed) setHeights(next);
   }, [ready, nodes, tick]);
 
-  // the opening view (and after a language switch, unless the reader has moved): the root and the eight branches
+  // the opening view (and after a language switch, unless the reader has moved): the whole map
   useEffect(() => {
-    if (!ready || moved.current || focus) return;
-    const t = setTimeout(() => cam(rf.fitView({ nodes: core, padding: PAD, maxZoom: 1 })), 60);
+    if (!ready || moved.current) return;
+    const t = setTimeout(() => cam(rf.fitView({ padding: PAD, maxZoom: 1 })), 60);
     return () => clearTimeout(t);
   }, [ready, heights, lang]);
 
-  // a branch just opened: bring the branch and its first items into view, readable
-  useEffect(() => {
-    if (!focus || !rows[focus]) return;
-    const r = rows[focus], t = setTimeout(() => {
-      cam(rf.setCenter(r.x + W / 2 + r.dir * (W + GAP) * 1.5, r.y + Math.min(r.h, 560) / 2, { zoom: 0.85, duration: 450 }));
-      setFocus(null);
-    }, 160);
-    return () => clearTimeout(t);
-  }, [focus, rows]);
-
+  const allDetail = detail.size > 0;
   return (
     <div className="sm-flow">
       <div className="sm-bar">
-        <button type="button" onClick={() => cam(rf.fitView({ padding: PAD, duration: 400 }))}>{T.whole[lang]}</button>
-        <button type="button" onClick={() => { setClosed(new Set()); setTimeout(() => cam(rf.setCenter(0, 0, { zoom: 0.6, duration: 400 })), 200); }}>{T.openAll[lang]}</button>   {/* everything open stays readable: centre on the root, then drag */}
-        <button type="button" onClick={() => { setClosed(new Set(BRANCHES.map((b) => b.id))); setTimeout(() => cam(rf.fitView({ nodes: core, padding: PAD, maxZoom: 1, duration: 400 })), 200); }}>{T.closeAll[lang]}</button>
+        <button type="button" onClick={() => cam(rf.fitView({ padding: PAD, maxZoom: 1, duration: 400 }))}>{T.whole[lang]}</button>
+        <button type="button" onClick={() => setDetail(allDetail ? new Set() : new Set(NODES.filter((n) => n.parent && n.parent !== ROOT.id).map((n) => n.id)))}>{(allDetail ? T.detailsOff : T.detailsOn)[lang]}</button>
       </div>
       <ReactFlow
         nodes={nodes} edges={edges} nodeTypes={nodeTypes}
         nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} nodesFocusable={false} edgesFocusable={false}
-        fitView fitViewOptions={{ nodes: core, padding: PAD, maxZoom: 1 }}
+        fitView fitViewOptions={{ padding: PAD, maxZoom: 1 }}
         onMoveStart={() => { if (!auto.current) moved.current = true; }}
         panOnDrag zoomOnPinch zoomOnScroll={false} panOnScroll={false} preventScrolling={false} zoomOnDoubleClick={false} minZoom={0.15} maxZoom={1.4}
       >
         <Background gap={22} size={1.2} color="rgba(20,17,15,.10)" />
         <Controls showInteractive={false} position="top-left" />
       </ReactFlow>
+    </div>
+  );
+}
+
+function Item({ node, lang }: { node: MapNode; lang: Lang }) {
+  const steps = kids(node.id);
+  return (
+    <div className={`sm-acc-leaf${steps.length ? ' sm-acc-stage' : ''}`}>
+      <b><span className="sm-ico"><Icon name={node.icon} size={20} /></span>{node.label[lang]}</b>
+      <Body node={node} lang={lang} />
+      {steps.length > 0 && <div className="sm-acc-steps">{steps.map((s) => <Item key={s.id} node={s} lang={lang} />)}</div>}
     </div>
   );
 }
@@ -211,12 +246,7 @@ function Accordion({ lang }: { lang: Lang }) {
             }}>
               <span className="sm-ico"><Icon name={b.icon} /></span><span className="sm-num">{num(b.id)}</span><span className="sm-label">{b.label[lang]}</span><span className="sm-more" aria-hidden="true">{isOpen ? '−' : '+'}</span>
             </button>
-            {isOpen && (
-              <div className="sm-acc-body">
-                <Body node={b} lang={lang} />
-                {kids(b.id).map((k) => <div key={k.id} className="sm-acc-leaf"><b><span className="sm-ico"><Icon name={k.icon} size={20} /></span>{k.label[lang]}</b><Body node={k} lang={lang} /></div>)}
-              </div>
-            )}
+            {isOpen && <div className="sm-acc-body"><Body node={b} lang={lang} />{kids(b.id).map((k) => <Item key={k.id} node={k} lang={lang} />)}</div>}
           </div>
         );
       })}

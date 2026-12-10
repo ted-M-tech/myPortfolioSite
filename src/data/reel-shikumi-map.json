@@ -33,14 +33,28 @@
     "en": "How a film is made (steps and tools)"
    },
    "rule": {
-    "ja": "1本はこの10工程。工程ごとに、AIが使うスキルと道具が決まっている（札の「スキル：」がAIのスキル、そのほかが道具）。",
-    "en": "Every film goes through these ten steps; each names the skill the AI uses (tags starting \"Skill:\") and the tools."
+    "ja": "1本は5つの段階・10工程。工程ごとに、やる人・AIのスキル・道具が決まっている。",
+    "en": "A film goes through five stages and ten steps, each with who does it, the AI skill and the tools."
+   },
+   "kit": "01-tejunsho.md"
+  },
+  {
+   "id": "flow-ph-plan",
+   "parent": "flow",
+   "icon": "lightbulb",
+   "label": {
+    "ja": "企画",
+    "en": "Plan"
+   },
+   "rule": {
+    "ja": "何を作るかが決まる：構成表にOKが出る。",
+    "en": "You know what to make: the outline is approved."
    },
    "kit": "01-tejunsho.md"
   },
   {
    "id": "flow-plan",
-   "parent": "flow",
+   "parent": "flow-ph-plan",
    "icon": "lightbulb",
    "label": {
     "ja": "① ネタ・構成表",
@@ -67,8 +81,22 @@
    "kit": "templates/kikaku.md"
   },
   {
-   "id": "flow-voice",
+   "id": "flow-ph-make",
    "parent": "flow",
+   "icon": "images",
+   "label": {
+    "ja": "素材",
+    "en": "Materials"
+   },
+   "rule": {
+    "ja": "動画の材料がそろう：声と、映像・アイコン・キャラ。",
+    "en": "The ingredients are ready: the voice, footage, icons and the character."
+   },
+   "kit": "01-tejunsho.md"
+  },
+  {
+   "id": "flow-voice",
+   "parent": "flow-ph-make",
    "icon": "microphone",
    "label": {
     "ja": "② 声・台本",
@@ -100,7 +128,7 @@
   },
   {
    "id": "flow-assets",
-   "parent": "flow",
+   "parent": "flow-ph-make",
    "icon": "images",
    "label": {
     "ja": "③ 素材",
@@ -135,8 +163,22 @@
    "kit": "05-sozai-atsume.md"
   },
   {
-   "id": "flow-build",
+   "id": "flow-ph-build",
    "parent": "flow",
+   "icon": "magic-wand",
+   "label": {
+    "ja": "組み立て",
+    "en": "Build"
+   },
+   "rule": {
+    "ja": "音つきで動く動画ができる。",
+    "en": "A moving video with sound exists."
+   },
+   "kit": "01-tejunsho.md"
+  },
+  {
+   "id": "flow-build",
+   "parent": "flow-ph-build",
    "icon": "magic-wand",
    "label": {
     "ja": "④ 組み立て・動き",
@@ -172,7 +214,7 @@
   },
   {
    "id": "flow-sfx",
-   "parent": "flow",
+   "parent": "flow-ph-build",
    "icon": "waveform",
    "label": {
     "ja": "⑤ 効果音",
@@ -208,7 +250,7 @@
   },
   {
    "id": "flow-mix",
-   "parent": "flow",
+   "parent": "flow-ph-build",
    "icon": "music-notes",
    "label": {
     "ja": "⑥ BGM",
@@ -239,8 +281,22 @@
    "kit": "03-sfx-daicho.md"
   },
   {
-   "id": "flow-render",
+   "id": "flow-ph-finish",
    "parent": "flow",
+   "icon": "check-circle",
+   "label": {
+    "ja": "仕上げ",
+    "en": "Finish"
+   },
+   "rule": {
+    "ja": "出せる品質の1本になる：書き出して、全部確かめた。",
+    "en": "One film ready to publish: rendered and fully checked."
+   },
+   "kit": "01-tejunsho.md"
+  },
+  {
+   "id": "flow-render",
+   "parent": "flow-ph-finish",
    "icon": "export",
    "label": {
     "ja": "⑦ 書き出し・音量",
@@ -272,7 +328,7 @@
   },
   {
    "id": "flow-check",
-   "parent": "flow",
+   "parent": "flow-ph-finish",
    "icon": "magnifying-glass",
    "label": {
     "ja": "⑧ チェック",
@@ -307,8 +363,22 @@
    "kit": "01-tejunsho.md"
   },
   {
-   "id": "flow-ship",
+   "id": "flow-ph-publish",
    "parent": "flow",
+   "icon": "paper-plane-tilt",
+   "label": {
+    "ja": "公開",
+    "en": "Publish"
+   },
+   "rule": {
+    "ja": "見る人に届いて、次に活きる：投稿し、直しを仕組みに残した。",
+    "en": "It reaches viewers and helps next time: posted, and the fixes kept in the system."
+   },
+   "kit": "01-tejunsho.md"
+  },
+  {
+   "id": "flow-ship",
+   "parent": "flow-ph-publish",
    "icon": "archive",
    "label": {
     "ja": "⑨ 納品・記録",
@@ -344,7 +414,7 @@
   },
   {
    "id": "flow-post",
-   "parent": "flow",
+   "parent": "flow-ph-publish",
    "icon": "paper-plane-tilt",
    "label": {
     "ja": "⑩ 投稿",

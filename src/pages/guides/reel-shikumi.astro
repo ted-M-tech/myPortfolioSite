@@ -81,7 +81,7 @@ const HONEST = [
   <section class="mapsec" aria-labelledby="map-h">
     <div class="wrapn">
       <h2 id="map-h"><span class="ja">仕組みの樹形図</span><span class="en">The system as a tree</span></h2>
-      <p class="small hint-js"><span class="wide"><span class="ja">まん中の「大元の指示書」から8本の枝が出ています。<b>枝を押すと中身が開きます</b>（「01 作る流れ」は①→⑩の時間順）。ドラッグで動かし、左上の＋−やピンチで拡大できます。</span><span class="en">Eight branches grow from the root brief in the middle. <b>Click a branch to open it</b> ("01 How a film is made" runs 1 → 10 in order). Drag to move; zoom with +/− at the top left or a pinch.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
+      <p class="small hint-js"><span class="wide"><span class="ja">まん中の「大元の指示書」から8本の枝。全体が最初から開いています。<b>カードを押すと詳しい説明</b>（ルール・道具・キットのファイル）が開きます。「01 作る流れ」は5つの段階（企画→素材→組み立て→仕上げ→公開）で、段階を押すと工程①〜⑩のカードが開きます。ドラッグで動かし、左上の＋−やピンチで拡大。</span><span class="en">Eight branches from the root brief in the middle, all open from the start. <b>Click a card for its details</b> (rule, tools, kit file). "01 How a film is made" has five stages (plan → materials → build → finish → publish) with their steps below. Drag to move; zoom with +/− at the top left or a pinch.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
     </div>
     <div class="mapwrap"><SystemMap client:only="react" /></div>
     <noscript><style>.mapwrap, .copy, .hint-js, #unmute { display: none; }</style></noscript>
@@ -92,7 +92,7 @@ const HONEST = [
           <ul>{kids(ROOT.id).map((b) => (
             <li><b><span class="ja">{b.label.ja}</span><span class="en">{b.label.en}</span></b>：<span class="ja">{b.rule.ja}</span><span class="en">{b.rule.en}</span>{b.tools && <> <span class="ex"><span class="ja">［{b.tools.map((t) => t.ja).join('・')}］</span><span class="en">[{b.tools.map((t) => t.en).join(', ')}]</span></span></>} <code>{b.kit}</code>
               <ul>{kids(b.id).map((k) => (
-                <li><b><span class="ja">{k.label.ja}</span><span class="en">{k.label.en}</span></b>：<span class="ja">{k.rule.ja}</span><span class="en">{k.rule.en}</span>{k.example && <> <span class="ex"><span class="ja">（例：{k.example.ja}）</span><span class="en">(e.g. {k.example.en})</span></span></>}{k.tools && <> <span class="ex"><span class="ja">［{k.tools.map((t) => t.ja).join('・')}］</span><span class="en">[{k.tools.map((t) => t.en).join(', ')}]</span></span></>} <code>{k.kit}</code></li>
+                <li><b><span class="ja">{k.label.ja}</span><span class="en">{k.label.en}</span></b>：<span class="ja">{k.rule.ja}</span><span class="en">{k.rule.en}</span>{k.example && <> <span class="ex"><span class="ja">（例：{k.example.ja}）</span><span class="en">(e.g. {k.example.en})</span></span></>}{k.tools && <> <span class="ex"><span class="ja">［{k.tools.map((t) => t.ja).join('・')}］</span><span class="en">[{k.tools.map((t) => t.en).join(', ')}]</span></span></>} <code>{k.kit}</code>{kids(k.id).length > 0 && <ul>{kids(k.id).map((st) => <li><b><span class="ja">{st.label.ja}</span><span class="en">{st.label.en}</span></b>：<span class="ja">{st.rule.ja}</span><span class="en">{st.rule.en}</span>{st.tools && <> <span class="ex"><span class="ja">［{st.tools.map((t) => t.ja).join('・')}］</span><span class="en">[{st.tools.map((t) => t.en).join(', ')}]</span></span></>} <code>{st.kit}</code></li>)}</ul>}</li>
               ))}</ul>
             </li>
           ))}</ul>
@@ -222,7 +222,7 @@ const HONEST = [
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
   /* the React Flow island (wide screens): the tree alone explains everything, no side panel */
-  :global(.sm-flow) { position: relative; color-scheme: light; width: 100%; height: min(88vh, 980px); min-height: 640px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); overflow: hidden; }
+  :global(.sm-flow) { position: relative; color-scheme: light; width: 100%; height: min(90vh, 1080px); min-height: 640px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); overflow: hidden; }
   :global(.sm-flow .react-flow) { color-scheme: light; --xy-background-color: var(--surface-raised); }
   :global(.sm-bar) { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; gap: 8px; }
   :global(.sm-file span) { white-space: nowrap; }
@@ -231,7 +231,7 @@ const HONEST = [
   :global(.sm-tools li.sm-ai) { background: var(--accent); border-color: var(--accent); color: #fff; }
   :global(.sm-bar button) { font: 700 13px/1 "Noto Sans JP", Geist, sans-serif; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
   :global(.sm-bar button:hover) { border-color: var(--ink); }
-  :global(.sm-card) { box-sizing: border-box; width: 280px; padding: 14px 16px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line-strong); color: var(--ink); font-family: "Noto Sans JP", Geist, sans-serif; }
+  :global(.sm-card) { cursor: pointer; box-sizing: border-box; width: 100%; padding: 14px 16px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line-strong); color: var(--ink); font-family: "Noto Sans JP", Geist, sans-serif; }
   :global(.sm-root) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   :global(.sm-root .sm-rule), :global(.sm-root .sm-file) { color: rgba(243, 240, 235, .78); }
   :global(.sm-root .sm-tools li), :global(.sm-acc-root .sm-tools li) { background: rgba(255, 255, 255, .12); border-color: transparent; color: var(--paper); }
@@ -257,6 +257,23 @@ const HONEST = [
   :global(.sm-file) { margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; color: var(--text-muted); }
   :global(.sm-file code) { font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--surface-sunken); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
   :global(.sm-h) { opacity: 0; pointer-events: none; }
+  :global(.sm-compact) { padding-bottom: 10px; }
+  :global(.sm-compact .sm-label) { font-size: 17.5px; line-height: 1.3; }
+  :global(.sm-branch .sm-label) { font-size: 19px; }
+  :global(.sm-steps li) { font-size: 14.5px !important; }
+  :global(.sm-compact .sm-tools) { margin: 0; }
+  :global(.sm-compact .sm-head) { margin-bottom: 6px; }
+  :global(.sm-stage) { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, #fff); }
+  :global(.sm-stage .sm-ico) { background: var(--accent); color: #fff; }
+  :global(.sm-stage .sm-rule) { font-size: 13px; font-weight: 700; margin-bottom: 0; }
+  :global(.sm-more-btn) { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; color: var(--text-muted); font: 700 13px/1 Geist, serif; font-style: italic; cursor: pointer; }
+  :global(.sm-more-btn[aria-expanded="true"]) { font-style: normal; font-size: 18px; }
+  :global(.sm-card:hover .sm-more-btn) { border-color: var(--ink); color: var(--ink); }
+  :global(.sm-acc-stage) { border: 1.5px solid var(--accent); }
+  :global(.sm-steps) { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 3px; }
+  :global(.sm-steps li) { display: flex; align-items: center; gap: 6px; font: 700 13px/1.35 "Noto Sans JP", sans-serif; color: var(--ink); }
+  :global(.sm-steps .sm-icon) { color: var(--accent); flex: none; }
+  :global(.sm-acc-steps) { display: grid; gap: 6px; margin-top: 4px; }
   :global(.sm-branch .sm-file) { display: none; }   /* branch cards stay short so the first view is readable; the file is on each item */
   :global(.sm-hub) { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
   /* phones: the accordion */
