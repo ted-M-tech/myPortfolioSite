@@ -57,11 +57,11 @@ const HONEST = [
   <header class="hero">
     <div class="hero-text">
       <p class="eyebrow">REEL SYSTEM KIT<span class="free"><span class="ja">無料</span><span class="en">FREE</span></span></p>
-      <h1><span class="ja">ネタを1つ渡すだけ。<br /><em>AIが、この動画を作ります。</em></span><span class="en">Hand over one idea.<br /><em>The AI makes a reel like this.</em></span></h1>
-      <p class="lead"><span class="ja">この動画は、このキットにネタを1つ書いて、AIが1回で書き出した見本です。うまく作り続ける人が持っている「仕組み」を、そのまま渡します。</span><span class="en">This reel came out of this kit in one go, from a single idea. It hands you the system that people who keep making good reels rely on.</span></p>
+      <h1><span class="ja">AIが作った、この動画。<br /><em>毎回作れるのは、<br class="br-wide" />仕組みがあるから。</em></span><span class="en">An AI made this reel.<br /><em>It can do it every time because of the system.</em></span></h1>
+      <p class="lead"><span class="ja">この見本は、AIが動画の中身を書くファイルを埋めて、キットのひな形が書き出したものです。動き・効果音・BGMはひな形が自動で入れます。1つのプロンプトで完成するのではなく、指示書・ルール・型・道具がそろっているから作れる。その仕組みを、そのまま渡します。</span><span class="en">For this sample the AI filled in the one file that holds the content and the kit’s starter rendered it, adding the motion, sound effects and music itself. It is not one prompt: the brief, rules, templates and tools are what make it work, and that system is what you get.</span></p>
       <ul class="points">
         <li><b><span class="ja">効果音・BGM・キャラまで入って約15秒</span><span class="en">Sound effects, music and a character, about 15 s</span></b><span class="ja">場面に合わせて音も動きも自動で入ります</span><span class="en">Sound and motion placed automatically</span></li>
-        <li><b><span class="ja">ルールも道具も全部入り</span><span class="en">Every rule and tool included</span></b><span class="ja">素材は自由に使えるCC0。Muse でも Claude Code でも</span><span class="en">Free CC0 materials; works with Muse or Claude Code</span></li>
+        <li><b><span class="ja">ルールと型は全部入り</span><span class="en">Every rule and template included</span></b><span class="ja">効果音とBGMは自由に使えるCC0。Muse でも Claude Code でも（最初にツールの準備が要ります）</span><span class="en">Sound effects and music are CC0; works with Muse or Claude Code (tools are installed once first)</span></li>
         <li><b><span class="ja">直すほど、あなた専用に育つ</span><span class="en">Grows into yours with every fix</span></b><span class="ja">一度直したことは、次から言わなくていい</span><span class="en">Say a correction once, never again</span></li>
       </ul>
       <div class="ctas">
@@ -72,8 +72,8 @@ const HONEST = [
     <figure class="phone">
       <div class="phone-frame">
         <video id="sample" src="/guides/reel-shikumi-sample.mp4" poster="/guides/reel-shikumi-sample.webp" autoplay muted loop playsinline controls preload="metadata" width="720" height="1280"></video>
-        <button id="unmute" class="unmute" type="button"><span class="ja">🔇 音を出す</span><span class="en">🔇 Sound on</span></button>
       </div>
+      <button id="unmute" class="unmute" type="button"><span class="ja">♪ 音を出して見る</span><span class="en">♪ Play with sound</span></button>
       <figcaption><span class="ja">このキットの見本（そのまま書き出したもの）</span><span class="en">The kit's sample, as rendered</span></figcaption>
     </figure>
   </header>
@@ -84,7 +84,7 @@ const HONEST = [
       <p class="small hint-js"><span class="wide"><span class="ja">カードに、ルール・やる人（オレンジの札）・AIが使うスキル（黒の「スキル：」の札）・道具・キットのどのファイルに書いてあるかが全部書いてあります。まずは「01 作る流れ」を上から読むと、1本ができるまでがわかります。枝の「−」で閉じて「＋」で開けます。</span><span class="en">Each card shows its rule, who does it (orange tag), the skill the AI uses (dark "Skill:" tag), the tools and the kit file that holds it. Read "01 How a film is made" top to bottom first. Close or open a branch with its −/+.</span></span><span class="narrow"><span class="ja">枝を押すと、中のルールと使う道具が全部出ます。</span><span class="en">Tap a branch to see its rules and tools.</span></span></p>
     </div>
     <div class="mapwrap"><SystemMap client:only="react" /></div>
-    <noscript><style>.mapwrap, .copy, .hint-js { display: none; }</style></noscript>
+    <noscript><style>.mapwrap, .copy, .hint-js, #unmute { display: none; }</style></noscript>
     <details class="outline wrapn" open>
       <summary><span class="ja">文字だけで見る（同じ内容）</span><span class="en">Read it as text (same content)</span></summary>
       <ul>
@@ -142,6 +142,7 @@ const HONEST = [
 <script>
   // the sample plays muted from the start (browsers only autoplay muted); one tap turns the sound on
   const video = document.getElementById('sample') as HTMLVideoElement | null, unmute = document.getElementById('unmute');
+  if (video && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.removeAttribute('autoplay'); video.pause(); }
   unmute?.addEventListener('click', () => { if (!video) return; video.muted = false; video.currentTime = 0; void video.play(); unmute.hidden = true; });
   video?.addEventListener('volumechange', () => { if (unmute) unmute.hidden = !video.muted; });
   // with JS the tree is the main view, so the text version starts folded; without JS it stays open
@@ -177,17 +178,19 @@ const HONEST = [
   .phone { margin: 0; display: grid; gap: 10px; justify-items: center; }
   .phone-frame { position: relative; width: 100%; max-width: 330px; aspect-ratio: 9 / 16; border-radius: 38px; padding: 10px; background: var(--ink); box-shadow: 0 30px 70px rgba(20, 17, 15, .28), 0 0 0 1px rgba(20, 17, 15, .4); }
   .phone-frame video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 28px; background: #000; }
-  .unmute { position: absolute; right: 22px; top: 22px; padding: 8px 14px; border-radius: 999px; border: 0; background: rgba(20, 17, 15, .72); color: #fff; font: 700 13px/1 "Noto Sans JP", Geist, sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
+  .unmute { position: static; padding: 8px 14px; border-radius: 999px; border: 0; background: rgba(20, 17, 15, .72); color: #fff; font: 700 13px/1 "Noto Sans JP", Geist, sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
   .unmute[hidden] { display: none; }
   .phone figcaption { font-size: 13px; color: var(--text-muted); }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 24px; }
-    .phone { order: 2; }
     .hero-text { display: contents; }
     .hero-text > .eyebrow, .hero-text > h1, .hero-text > .lead { order: 0; }
     .phone-frame { max-width: 300px; }
-    .hero-text > .points { order: 3; }
-    .hero-text > .ctas { order: 4; }
+    .phone { order: 1; }
+    .hero-text > .lead { order: 2; }
+    .hero-text > .ctas { order: 3; }
+    .hero-text > .points { order: 4; }
+    .br-wide { display: none; }
   }
   .hint-js .narrow { display: none; }
   @media (max-width: 760px) { .hint-js .wide { display: none; } .hint-js .narrow { display: inline; } }
