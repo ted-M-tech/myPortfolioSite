@@ -22,6 +22,10 @@ import Icon from "./Icon.astro";
         <span class="en">Selected work</span>
         <Icon name="arrow-right" size={15} />
       </a>
+      <a href="/work/selected-work-reel.mp4" target="_blank" rel="noopener">
+        <span class="ja">作品映像を見る · 12秒</span>
+        <span class="en">Watch reel · 12s</span>
+      </a>
       <a href="#contact">
         <span class="ja">相談する</span>
         <span class="en">Get in touch</span>
@@ -117,7 +121,8 @@ import Icon from "./Icon.astro";
   .actions {
     display: flex;
     justify-content: center;
-    gap: 28px;
+    flex-wrap: wrap;
+    gap: 10px 20px;
     margin-top: 24px;
     pointer-events: auto;
   }

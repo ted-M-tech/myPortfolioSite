@@ -63,6 +63,11 @@ const video = still ? null : project.video;
           />
         </div>
       </div>
+    ) : project.imageEn ? (
+      <picture>
+        <img class="ja" src={project.image} alt={project.imageAlt.ja} width="1440" height="850" loading="lazy" />
+        <img class="en" src={project.imageEn} alt={project.imageAlt.en} width="1440" height="850" loading="lazy" />
+      </picture>
     ) : (
       <picture>
         <img
@@ -84,7 +89,7 @@ const video = still ? null : project.video;
           <span class="ja">生成AI</span>
           <span class="en">AI generated</span>
         </>
-      ) : project.id === "annoscene" ? (
+      ) : project.id === "annoscene" || project.imageEn ? (
         <>
           <span class="ja">実画面</span>
           <span class="en">Actual UI</span>

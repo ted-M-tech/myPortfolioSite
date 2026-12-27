@@ -168,6 +168,7 @@ export const stats = [
 ] as const;
 
 export type Project = {
+  imageEn?: string;
   id: string;
   role: Bilingual;
   title: Bilingual;
@@ -184,6 +185,20 @@ export type Project = {
 };
 
 export const projects: readonly Project[] = [
+  {
+    id: "lanclo",
+    role: { ja: "個人開発 · 音声AI", en: "Independent product · Voice AI" },
+    title: { ja: "Lanclo", en: "Lanclo" },
+    description: {
+      ja: "自分の声で生成した英語のお手本を聞き、発音を録音して練習するアプリ。Web版の練習画面をReactで開発し、APIをCloudflare Workers、学習記録の保存をFirebaseで実装しました。",
+      en: "An English pronunciation app where learners hear a phrase in their own AI-generated voice, then record themselves practicing it. I built the web practice interface in React, the API on Cloudflare Workers, and learning history storage with Firebase.",
+    },
+    tech: ["TypeScript", "React", "Cloudflare Workers", "Firebase"],
+    href: "https://lanclo.app",
+    image: "/work/lanclo-current-ja.jpg",
+    imageEn: "/work/lanclo-current-en.jpg",
+    imageAlt: { ja: "Lancloの発音練習を紹介するページ", en: "Lanclo’s pronunciation practice page" },
+  },
   {
     id: "factory-ai",
     role: { ja: "AI開発 · フルスタック", en: "AI Engineering · Full Stack" },
@@ -262,22 +277,6 @@ export const projects: readonly Project[] = [
     imageAlt: {
       ja: "AnnoSceneで旅を再生する実際のiPhone画面",
       en: "Actual iPhone screen for replaying a journey in AnnoScene",
-    },
-  },
-  {
-    id: "wellnesspet",
-    role: { ja: "iOS開発 · HealthKit", en: "iOS Engineering · HealthKit" },
-    title: { ja: "Wellness Pet", en: "Wellness Pet" },
-    description: {
-      ja: "Apple Watchと連携し、活動・睡眠・気分を一匹のピクセル犬へ反映する iOS アプリ。評価せず、そっと寄り添う設計。",
-      en: "An iOS and Apple Watch companion where activity, sleep and mood shape a pixel dog—supportive, never judgmental.",
-    },
-    tech: ["Swift", "SwiftUI", "HealthKit", "watchOS", "WidgetKit"],
-    href: "https://wellnesspet.maepace.com",
-    image: "/work/wellness-pet-case-v2.webp",
-    imageAlt: {
-      ja: "Apple Watchから活動・睡眠・気分を同期するWellness Petの画面イメージ",
-      en: "Wellness Pet concept syncing activity, sleep and mood from Apple Watch",
     },
   },
   {
@@ -781,7 +780,7 @@ export const openWorks = {
  copy:{ja:'プロンプトをコピー',en:'Copy prompt'},copied:{ja:'コピーしました',en:'Copied'},
  copyError:{ja:'コピーできませんでした。本文を選択してコピーしてください。',en:'Copy failed. Select and copy the text instead.'},
  items:[
-  {id:'lanclo-lp',kind:'LP',title:{ja:'Lanclo — 自分の声を、お手本に。',en:'Lanclo — Your voice becomes the model'},description:{ja:'濃紺の配色、マウスに反応する波形、3ステップのイラストで伝える英語学習LP。',en:'An English-learning LP with a deep navy palette, pointer-responsive waves and three illustrated practice steps.'},image:'/works/lanclo-web.webp',href:'/works/lanclo-lp',tags:['Astro','React','Canvas'],live:'https://voice.maepace.com/lp',skills:['LP Create','Impeccable'],summary:{ja:'濃紺・クリーム・ミントで全体を統一。2層の波形はマウスの近くで揺れ、動きを減らす設定では静止します。苦手分析→レッスン生成→ボタンを押して読むだけを、独自のSVGイラストで図解しました。本番はAstro、制作サンプルはAPI不要のVite版です。',en:'A unified navy, cream and mint palette. Two layers of canvas waves respond to the pointer and become static with reduced motion. Original SVG scenes show analysis → lesson generation → press and read. Production uses Astro; the internal API-free sample uses Vite.'},prompt:{ja:'承認済みの製品事実を保ち、LPを深いネイビー・クリーム・ミントで統一する。ヒーローには位置と位相をずらした2層の波形を置き、マウス付近だけ自然に変形させる。苦手分析→レッスン生成→ボタンを押して読むだけの3段階をSVGで図解する。重複説明を減らし、料金の初回・更新条件は残す。3言語、320px・390px・1440px、動きを減らす設定で確認する。これは制作後に整理した再構成ブリーフ。',en:'Preserve verified product facts. Unify the LP in deep navy, cream and mint; layer two pointer-responsive waves in the hero. Illustrate analysis → lesson generation → press and read with SVG scenes. Remove repeated explanations while retaining initial and renewal prices. Check three languages, 320/390/1440px and reduced motion. This is a reconstructed brief, not a single original prompt.'},note:{ja:'約1.3倍は外部研究の得点上昇幅の比較で、Lanclo自体の効果検証ではありません。',en:'About 1.3× compares score gains in an external study, not Lanclo efficacy.'}},
+  {id:'lanclo-lp',kind:'LP',title:{ja:'Lanclo — 自分の声を、お手本に。',en:'Lanclo — Your voice becomes the model'},description:{ja:'濃紺の配色、マウスに反応する波形、3ステップのイラストで伝える英語学習LP。',en:'An English-learning LP with a deep navy palette, pointer-responsive waves and three illustrated practice steps.'},image:'/work/lanclo-current-ja.jpg',href:'/works/lanclo-lp',tags:['Astro','React','Canvas'],live:'https://voice.maepace.com/lp',skills:['LP Create','Impeccable'],summary:{ja:'濃紺・クリーム・ミントで全体を統一。2層の波形はマウスの近くで揺れ、動きを減らす設定では静止します。苦手分析→レッスン生成→ボタンを押して読むだけを、独自のSVGイラストで図解しました。本番はAstro、制作サンプルはAPI不要のVite版です。',en:'A unified navy, cream and mint palette. Two layers of canvas waves respond to the pointer and become static with reduced motion. Original SVG scenes show analysis → lesson generation → press and read. Production uses Astro; the internal API-free sample uses Vite.'},prompt:{ja:'承認済みの製品事実を保ち、LPを深いネイビー・クリーム・ミントで統一する。ヒーローには位置と位相をずらした2層の波形を置き、マウス付近だけ自然に変形させる。苦手分析→レッスン生成→ボタンを押して読むだけの3段階をSVGで図解する。重複説明を減らし、料金の初回・更新条件は残す。3言語、320px・390px・1440px、動きを減らす設定で確認する。これは制作後に整理した再構成ブリーフ。',en:'Preserve verified product facts. Unify the LP in deep navy, cream and mint; layer two pointer-responsive waves in the hero. Illustrate analysis → lesson generation → press and read with SVG scenes. Remove repeated explanations while retaining initial and renewal prices. Check three languages, 320/390/1440px and reduced motion. This is a reconstructed brief, not a single original prompt.'},note:{ja:'約1.3倍は外部研究の得点上昇幅の比較で、Lanclo自体の効果検証ではありません。',en:'About 1.3× compares score gains in an external study, not Lanclo efficacy.'}},
   {id:'lanclo-film',kind:'FILM',title:{ja:'Lanclo — 自分の声で、毎日の英語を。',en:'Lanclo — Your voice. Your daily English.'},description:{ja:'声のお手本から毎日の習慣へ。69秒のプロダクト映像。',en:'From an own-voice model to an everyday habit. A 69-second product film.'},image:'/works/lanclo-film.jpg',href:'/works/lanclo-film',tags:['HTML / SVG','HyperFrames','Gemini TTS'],live:'https://videos.maepace.com/media/lanclo-daily-r26.mp4',skills:['Creative Motions','HyperFrames'],summary:{ja:'シャドーイングの悩みから、自分の声のお手本、個別レッスン、ニュースへ。図解・声・テンポを組み合わせ、使う場面が浮かぶ映像にしました。HTML / SVGとGSAPで組み、HyperFramesで書き出しています。',en:'From shadowing frustration to an own-voice model, personal lessons and news. Illustration, narration and pacing show the experience. Built with HTML / SVG and GSAP, rendered with HyperFrames.'},prompt:{ja:'英語学習アプリのプロダクト映像をHTML / SVGで制作する。冒頭にシャドーイングの悩みを置き、自分の声がお手本になる驚きへつなぐ。録音→お手本→発音→分析→次の練習を、説明文を増やさず図解と動きで伝える。unDrawで画風を統一。個別練習からニュース教材へ自然につなぎ、台本・音声指示・タイミング・素材の出典をソースと一緒に残す。',en:'Create a code-based product film for an English-learning app. Open with shadowing frustration, then reveal an own-voice model. Show recording, listening, speaking, analysis and the next practice through diagrams and motion. Use one unDraw illustration family. Bridge personal practice into news material. Keep the script, voice directions, timing and asset credits with the source.'},note:{ja:'当時の訴求を記録した映像作品です。問題数やニュース配信の演出は、現在の製品仕様を保証するものではありません。',en:'This film records a creative concept at the time of production. Question counts and news-delivery scenes are not a guarantee of current product capabilities.'}},
   {"id": "lanclo-one-line", "kind": "FILM", "gated": true, "title": {"ja": "Lanclo One line — 1本の線で、全部見せる。", "en": "Lanclo One line — One line shows it all"}, "description": {"ja": "1本の声の線とカメラ移動だけで機能を見せる、ナレーションなしの26秒PV。", "en": "A 26-second promo with no narration: one voice line and a camera flight through the features."}, "summary": {"ja": "Duolingoのスペック広告 \"The Path\" の構成を借り、色・キャラクター・コピーをLancloへ。全フレームと音をPython（pycairo・numpy）で生成。読む時間は絵の止めで確保し、BGMは一定テンポのまま流します。", "en": "Borrows the structure of Duolingo's spec ad \"The Path\" with Lanclo's colours, mascot and copy. Every frame and sound is generated in Python (pycairo, numpy). Reading time comes from holds in the picture while the music keeps tempo."}, "decisions": [{"ja": "ナレーションは録ったうえで不採用。無音再生でも伝わるよう、日本語の見出しと英語字幕で語る。", "en": "Narration was recorded, then dropped: Japanese type with English subtitles works on muted feeds."}, {"ja": "声はLPと同じ英語の聴き比べ2本だけ。デモ値の画面には「デモ表示」。", "en": "The only voices are the LP's two English comparison clips; demo values are labelled on screen."}], "image": "/works/lanclo-one-line.jpg", "href": "/works/lanclo-one-line", "live": "https://videos.maepace.com/media/lanclo-one-line.mp4", "tags": ["Code-rendered", "No narration"], "skills": ["1本の線とカメラ演出", "コード生成の音楽・効果音"], "prompt": {"ja": "1本の光る線とカメラ移動だけで場面をつなぐ、ナレーションなしのプロダクトPVを全部コード（Python・pycairo・numpy）で作る。マスコットが奥から叩きつけるように着地して始まり、線がロゴを描き出す。各シーンは2行の日本語見出しと英語字幕、読む時間は2秒以上。自分の声とお手本の聴き比べ、5軸レーダー、次の練習、4つの練習への分岐、コピー、ロゴとCTAで終わる。100 BPM・Dメジャーのコード生成BGM、移動ごとにwhoosh、出現ごとにpop、-14 LUFS。", "en": "Build a no-narration product promo entirely in code (Python, pycairo, numpy) where one glowing line and a camera flight connect every scene. The mascot slams in from depth, then the line draws the logo. Each scene has a two-line Japanese headline with an English subtitle and at least two seconds of reading time: own voice vs. model, a five-axis radar, the next practice point, a fork into four practice modes, the tagline, then logo and CTA. Code-made music at 100 BPM in D major, a whoosh per move, a pop per reveal, -14 LUFS."}, "note": {"ja": "画面のスコアと英文はアプリのデモ用データです。Mimi・ロゴ・アプリ画像はLancloのもので、自由に再利用できる素材ではありません。", "en": "Scores and sentences on screen are the app's demo data. Mimi, the logo and app imagery belong to Lanclo and are not licensed for reuse."}},
   {"id": "lanclo-journal", "kind": "FILM", "gated": true, "portrait": true, "title": {"ja": "Lanclo 英語日記 — 声で残した日々が、カレンダーに。", "en": "Lanclo English journal — Days in your voice"}, "description": {"ja": "話すだけで英語日記に。添削、Mimiのイラスト、カレンダーまでを22秒で見せる縦型ショート。", "en": "Talk and it becomes an English journal: corrections, Mimi's illustration and the calendar in a 22-second vertical short."}, "summary": {"ja": "PVと同じ作りで1機能だけを見せる縦型ショート。駅を縦に積み、カメラが下っていきます。絵はアプリの絵柄見本を線画から描き起こし、今日の絵がカレンダーのマスへ飛び込んで終わります。SNSのボタンで隠れる下部を避けて字幕を置きました。", "en": "A vertical short built like the promo, showing a single feature: stations stacked vertically with the camera travelling down. The illustration draws itself stroke by stroke from the app's style sheet, and today's picture lands in its calendar cell. Subtitles sit above the area social apps cover."}, "decisions": [{"ja": "1本1機能。問いかけ → 体験 → 結果 → うれしさの蓄積 → ロゴとCTA。", "en": "One feature per short: question, experience, result, the joy of it adding up, then logo and CTA."}], "image": "/works/lanclo-journal.jpg", "href": "/works/lanclo-journal", "live": "https://videos.maepace.com/media/lanclo-journal.mp4", "tags": ["Vertical short", "Code-rendered"], "skills": ["縦型の駅レイアウト", "線画が描かれる演出"], "prompt": {"ja": "Lancloの英語日記を紹介する9:16の縦型ショートを、PVと同じ1本の線・カメラ移動・コード生成で作る。今日どんな一日だった？ → 線がマイクに届き、波形と話した英文が1語ずつ → goをwentに直す添削と5項目スコア、発音のひとこと → Mimiがその日の絵を線画から描き、色が入る → 過去の日の絵が並ぶカレンダーに今日の絵が飛び込む → ロゴとCTA。下から約400pxは空け、英語字幕はその上に。", "en": "Make a 9:16 short for Lanclo's English journal with the promo's line, camera flight and code-only rendering. How was your day? The line reaches the mic, a waveform grows and the spoken sentence appears word by word; a correction turns go into went with five scores and a pronunciation tip; Mimi draws the day's picture stroke by stroke, then colour washes in; today's picture flies into a calendar already filled with past days; logo and CTA. Keep the bottom ~400 px clear and place English subtitles above it."}, "note": {"ja": "画面のスコアと英文はアプリのデモ用データです。Mimi・ロゴ・アプリ画像はLancloのもので、自由に再利用できる素材ではありません。", "en": "Scores and sentences on screen are the app's demo data. Mimi, the logo and app imagery belong to Lanclo and are not licensed for reuse."}},
@@ -859,3 +858,8 @@ export const lancloCreate = {
     "en": "Preserve verified product facts and unify the LP in blue, cream and mint. Illustrate three steps: record, hear an own-voice model, then listen and speak. Connect pronunciation feedback to the next practice and news materials. Retain research comparisons and sources, plus initial and renewal pricing conditions. Check Japanese, English and Korean at 320/390/820/1440px, keyboard access and reduced motion."
   }
 } as const;
+
+export const portfolioInstagram = [
+  { handle: "@tetsu.code", href: "https://www.instagram.com/tetsu.code/" },
+  { handle: "@helpmekansai", href: "https://www.instagram.com/helpmekansai/" },
+];
