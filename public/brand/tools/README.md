@@ -1,6 +1,11 @@
 # ツールのマーク
 
-ヒーロー（`components/ToolUniverse.astro`）に浮かべている各社のマーク。
+各社のマーク。今は「AIでこのページを読む」（`components/AskAI.astro`）と、
+Lanclo 制作の道具一覧（`profile.ts` の `lancloCreate.tools`）で使う。
+
+2026-12 にホームのヒーロー（旧 ToolUniverse）をやめ、そこだけで使っていた
+AWS・Azure・Cursor・Figma・Miro・Slack・VS Code のマークは削除した。
+以下の調査記録は、再び載せるときの判断材料として残す。
 
 ## 決めごと
 
@@ -30,19 +35,12 @@ Google は単一の固定 hex を公開していない。塗り直した時点�
 |---|---|---|
 | `chatgpt.svg` | OpenAI のマーク（`viewBox 0 0 41 41`） | 単色（公式が単色黒） |
 | `claude.svg` | **Anthropic 公式プレスキット** (`ClaudeIcon-Rounded.svg`) | 公式アプリアイコン（角丸タイル） |
-| `cursor-app-icon.png` | **Cursor 公式ブランドアセット** (`APP_ICON_2D_DARK.png`) | 公式アプリアイコン。等倍縮小のみ |
-| `miro.svg` | Simple Icons | 単色 |
 | `n8n.svg` | Simple Icons | 単色 |
 | `github.svg` | Simple Icons | 単色（公式も #181717 のほぼ黒） |
 | `perplexity.svg` | Simple Icons | 単色（Offblack は公式パレットの基幹3色の1つ） |
-| `azure.svg` | Devicon | フルカラー |
-| `aws.svg` | Devicon | フルカラー。**ワードマーク版しか無い**（Devicon に素マーク無し） |
 | `docker.svg` | Devicon | フルカラー |
-| `figma.svg` | Devicon | フルカラー |
 | `notion.svg` | Devicon | フルカラー |
-| `slack.svg` | Devicon | フルカラー |
-| `vscode.svg` | Devicon | フルカラー |
-| `git.svg` | Devicon | フルカラー（現在ヒーロー未使用） |
+| `git.svg` | Devicon | フルカラー |
 
 ## 収録していないもの
 
@@ -100,7 +98,7 @@ Cursor のアセットは角が立った正方形で配布されている。丸�
 ## 商標について
 
 各社の名称とマークは各社に帰属する。ここでの使用は「実際に使っている道具を
-事実として示す」目的に限る。提携や推奨を示唆しない旨はヒーロー内に明記している
-（`ToolUniverse.astro` の `.marks-note`）。
+事実として示す」目的に限る。提携や推奨を示唆しない旨はフッターに明記している
+（`profile.ts` の `marksNote`、`SiteFooter.astro`）。
 
 - Gemini: official Google asset, https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg (reference link shortcut).

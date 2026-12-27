@@ -3,7 +3,7 @@
 前田哲也（Tetsuya Maeda）のポートフォリオサイト。屋号 **MaePace** の下で運営している。
 
 **Astro 7** の静的ビルドを **Cloudflare Workers の静的アセット**として配信する。
-UI フレームワークもアニメーションライブラリも入れていない。
+UI フレームワークは入れていない。動きはホームだけ Motion（motion.dev）を使う。
 
 ## 開発
 
@@ -28,7 +28,7 @@ src/
   data/profile.ts       ← 内容はすべてここ
   layouts/Base.astro    ← head・メタ・JSON-LD・言語の初期化
   components/           ← 各セクション（形だけを持つ）
-  scripts/              ← lang / reveal / hero-field
+  scripts/              ← lang / reveal / home-motion / chapter-plan
   styles/tokens.css     ← ブランドトークン（色・間隔・動き）
   styles/global.css     ← リセットと共通クラス
 ```
@@ -42,8 +42,11 @@ src/
 - **アダプタを使わない** — `@astrojs/cloudflare` は `output: 'server'` にしてしまい、
   全ページに `prerender` を撒くことになる。`wrangler.jsonc` に `main` を書かず、
   `dist/` を静的アセットとして配るだけで足りる。運用する Worker コードがゼロになる。
-- **アニメーションライブラリなし** — リビールは IntersectionObserver、
-  ヒーローは 2D canvas を自前で書いている。
+- **動きは Motion（motion.dev）の vanilla API だけ** — 2026-12 の作り直しで、本人の依頼で入れた。
+  ホームの登場・視差・動画の再生は `scripts/home-motion.ts`。React 版は使わない。
+  表紙の初期状態は CSS（1.2 秒で必ず見せる保険つき）、章の文字は画面外のものだけ JS が隠し、
+  少しでも画面に入れば見せる。視差は transform だけ。
+  ほかの節のリビールは従来どおり IntersectionObserver（`reveal.ts`）。
   CSS の `animation-timeline: view()` も試したが**採用しなかった**:
   `animation-range` の解釈が要素の高さやスクロールコンテナの有無に敏感で、
   条件が揃うと progress が進まず要素が `opacity: 0` のまま残る。実際にセクションが
@@ -51,9 +54,9 @@ src/
   全ブラウザで同じ挙動をする IntersectionObserver のほうが結果的に手がかからない。
 - **アイコンは自前でインライン** — CDN の lucide を読むと SRI 無しの外部スクリプトに
   なる。十数個のアイコンのためにネットワーク往復を増やす価値もない。
-- **案件カードに写真を使わない** — 実際の成果物（工場の制御画面や社内 SaaS）は
-  出せないものが多い。汎用のストック画像で埋めると見た目が嘘になるため、
-  ロゴの構造を図にした `ProjectPanel.astro` に置き換えている。
+- **仕事の案件は実物の画面を出さない** — 工場の制御画面や社内 SaaS は出せないものが多い。
+  ホームの章（`Chapters.astro`）では、実物でない画像に「CONCEPT VISUAL」を付ける。
+  実物かどうかは `projects[].imageAlt.en` が "Actual" で始まるかで決める（動画と自作アプリのLPは実物）。
 
 ### 踏むと痛い箇所
 

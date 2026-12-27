@@ -1,7 +1,7 @@
 ---
 import LanguageBootstrap from "../components/LanguageBootstrap.astro";
 import "../styles/global.css";
-import { site, person } from "../data/profile";
+import { site, person, displayName } from "../data/profile";
 
 interface Props {
   title?: string;
@@ -13,9 +13,9 @@ const canonical = new URL(Astro.url.pathname, site.url).href.replace(/\/$/, "") 
 /*
  * SNS のプレビュー画像。差し替えるときは必ずファイル名を変えること
  * （各社が URL 単位で強くキャッシュするため、上書きでは反映されない）。
- * 中身はサイトの現物と一致させる。v6 は削除した旧ヒーローのままだった。
+ * 中身はサイトの現物と一致させる。v7 は旧ヒーロー（ToolUniverse）のままだったので、2026-12 の作り直しで v8 にした。
  */
-const ogImage = new URL("/og-v7.png", site.url).href;
+const ogImage = new URL("/og-v8.png", site.url).href;
 ---
 
 <!doctype html>
@@ -34,21 +34,21 @@ const ogImage = new URL("/og-v7.png", site.url).href;
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#F7F5F2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:site_name" content={displayName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content="MaePace — AI Driven Full Stack Developer Tetsuya Maeda" />
+    <meta property="og:image:alt" content={site.title} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content="MaePace — AI Driven Full Stack Developer Tetsuya Maeda" />
+    <meta name="twitter:image:alt" content={site.title} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

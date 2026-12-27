@@ -1,5 +1,5 @@
 ---
-import { site, siteNavigation } from "../data/profile";
+import { displayName, siteNavigation } from "../data/profile";
 
 interface Props { variant?: 'portfolio' | 'learn' }
 const {variant='portfolio'}=Astro.props;
@@ -11,10 +11,9 @@ const active=(href:string)=>href==='/works' ? path==='/works'||path.startsWith('
 
 <header class:list={["nav", {"nav-learn":isLearn}]} id="nav">
   <span class="progress" id="scroll-progress" aria-hidden="true"></span>
-  <a class="brand" href="/" aria-label={site.brand}>
-    <!-- 横長ロゴ。currentColor なので親の色で単色化される（ブランド規定） -->
-    <img src="/brand/maepace-logo.svg" alt="" width="112" height="57" />
-    <span class="brand-name">{site.brand}</span>
+  <!-- 名乗りは本人の名前。屋号のロゴは見える場所に出さない（会社名・ドメインとしてだけ残す） -->
+  <a class="brand" href="/">
+    <span class="brand-name">{displayName}</span>
   </a>
 
   <nav class="links" aria-label="Main navigation">
@@ -48,7 +47,8 @@ const active=(href:string)=>href==='/works' ? path==='/works'||path.startsWith('
     const dark = [...document.querySelectorAll<HTMLElement>(".section--dark")];
     const update = () => {
       nav.classList.toggle("is-scrolled", window.scrollY > 40);
-      const probe = 34; // ヘッダー中心あたりの高さで判定する
+      // ヘッダーの中心の高さで判定する（狭い画面では2段になり背が伸びる）
+      const probe = nav.offsetHeight / 2;
       const onDark = dark.some((s) => {
         const r = s.getBoundingClientRect();
         return r.top <= probe && r.bottom >= probe;
@@ -105,14 +105,14 @@ const active=(href:string)=>href==='/works' ? path==='/works'||path.startsWith('
   }
 
   .nav.is-scrolled {
-    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
     backdrop-filter: saturate(180%) blur(18px);
     -webkit-backdrop-filter: saturate(180%) blur(18px);
     border-bottom-color: var(--line);
   }
 
   .nav.is-scrolled.on-dark {
-    background: color-mix(in srgb, var(--ink-inv) 76%, transparent);
+    background: color-mix(in srgb, var(--ink-inv) 92%, transparent);
     border-bottom-color: var(--line-on-dark);
   }
 

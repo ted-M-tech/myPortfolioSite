@@ -16,7 +16,7 @@ export const site = {
   /** 屋号。表記は CamelCase 固定（docs/brand/maepace.md） */
   brand: "MaePace",
   brandJa: "マエペース",
-  title: "MaePace — AI Development & Learning",
+  title: "Tetsuya Maeda — Full-Stack Developer",
   description: {
     ja: "前田哲哉 / Tetsuya Maeda。AIを開発プロセスの中核に据え、フロントエンド、バックエンド、クラウドまで一気通貫で構築するAI Driven Full Stack Developer。",
     en: "Tetsuya Maeda is an AI Driven Full Stack Developer building production-ready products across frontend, backend, cloud and AI.",
@@ -61,6 +61,85 @@ export const person = {
   } satisfies Bilingual,
 } as const;
 
+/** ナビ・フッター・ページ題・表紙で名乗る名前。屋号ではなく本人の名前で名乗る */
+export const displayName = "Tetsuya Maeda";
+
+/**
+ * ホームの表紙（Hello.astro）。名前と一言だけを大きく置き、本人の切り抜きを下の帯に重ねる。
+ * 見える場所には屋号を出さない（名前で名乗る）。屋号 site.brand は会社名・ドメイン・法務で使う。
+ *
+ * photo は上半身の切り抜き（透過 WebP）。届くまでは Codex で生成した仮のシルエット。
+ * 差し替えはこの1行と photoAlt だけでよい。
+ */
+export const hello = {
+  greeting: { ja: "はじめまして。", en: "Hi, my name is" } satisfies Bilingual,
+  /** 大きな名前は両言語ともローマ字（名乗りの顔なので言語で変えない） */
+  name: displayName,
+  line: {
+    ja: "フルスタック開発者。AIプロダクトを、構想から運用まで形にします。",
+    en: "Full-Stack Developer — I build AI products, end to end.",
+  } satisfies Bilingual,
+  photo: "/hello/silhouette.webp",
+  photoAlt: { ja: "", en: "" } satisfies Bilingual,
+  /** true の間は仮画像（Codex で生成したシルエット）。写真に替えたら false にする */
+  placeholder: true,
+} as const;
+
+/**
+ * ホームの章立て（Chapters.astro）。新しい順に、仕事（job）と、その時期の案件・個人開発を並べる。
+ * 文言は projects / timeline / openWorks から引く。ここには並び順と帯の色、見せ方だけを書く。
+ *
+ * 「CONCEPT VISUAL」を付けるかは chapter-plan.ts が決める（imageAlt が "Actual ..." か、動画か、自作アプリのLPなら実物）。
+ * device: 画像の見せ方。phone=縦長の端末、screen=横長の画面、video=縦長の動画。
+ * label: 既定は job→「仕事」、案件→役割、個人開発→「個人開発 · 役割」。学歴などはここで指定する。
+ * link: false で「見る」を出さない（別製品のサイトしか無い案件など）。
+ */
+export const chapterLabels = {
+  job: { ja: "仕事", en: "Work" },
+  client: { ja: "案件", en: "Project" },
+  side: { ja: "個人開発", en: "Side project" },
+  education: { ja: "学歴", en: "Education" },
+  concept: "CONCEPT VISUAL",
+  visit: { ja: "見る", en: "Visit" },
+  heading: { ja: "仕事と個人開発", en: "Work and side projects" },
+} as const;
+
+export const chapters = [
+  { kind: "job", job: 0, bg: "#111113", fg: "#f5f5f7" },
+  { kind: "client", project: "factory-ai", bg: "#e8eef8", fg: "#13213b", device: "screen" },
+  { kind: "client", project: "saas-scrum", bg: "#f4c96b", fg: "#2b1d05", device: "screen" },
+  { kind: "client", project: "ai-video", bg: "#4a1631", fg: "#fbeaf1", device: "video", link: false },
+  /*
+   * Lanclo は今の LP（lanclo.app/lp、2026-12 時点の水色と Mimi の版）から引く。
+   * 作品集の lanclo-lp は旧版の制作記録なので、ここでは使わない。
+   * 文言は LP の表示そのまま（日本語・英語とも LP に出ている文）。
+   */
+  {
+    kind: "side",
+    key: "lanclo",
+    year: "2026",
+    title: "Lanclo",
+    tagline: { ja: "声はあなたのまま、発音だけネイティブに。", en: "Your voice stays yours. Hear native pronunciation." },
+    story: {
+      ja: "ネイティブの発音を、自分の声で聴く。だから発音矯正で「どこを直すか」、「目指す姿」がはじめて耳でわかります。",
+      en: "Native pronunciation, in your own voice. Hear what to change in your pronunciation—and what to aim for.",
+    },
+    image: "/work/lanclo-lp-2026-12.webp",
+    imageAlt: { ja: "Lancloのランディングページ（実際の画面）", en: "Actual Lanclo landing page" },
+    href: "https://lanclo.app/lp/",
+    bg: "#dbeaf5",
+    fg: "#12283c",
+    device: "screen",
+  },
+  { kind: "side", project: "annoscene", bg: "#ddd5f6", fg: "#221a45", device: "phone" },
+  { kind: "side", project: "wellnesspet", bg: "#c9ecd9", fg: "#123526", device: "screen" },
+  { kind: "job", job: 1, bg: "#2f3b55", fg: "#eef2fa" },
+  { kind: "client", project: "scada-viz", bg: "#e9ecef", fg: "#1b232c", device: "screen" },
+  { kind: "side", project: "helpkansai", bg: "#f6d3c3", fg: "#3a1a0d", device: "screen" },
+  { kind: "client", project: "canada-community", bg: "#d8ead1", fg: "#1d3216", device: "screen" },
+  { kind: "job", job: 2, bg: "#f5f5f7", fg: "#1d1d1f", label: "education" },
+] as const;
+
 export const socials = [
   {
     label: "LinkedIn",
@@ -69,78 +148,6 @@ export const socials = [
   },
   { label: "GitHub", icon: "github", href: "https://github.com/ted-M-tech" },
   { label: "Email", icon: "mail", href: `mailto:${person.email}` },
-] as const;
-
-/** 帯を流れる技術キーワード。実際に使うものだけを並べる。 */
-export const marquee = [
-  "AI Driven Development",
-  "Full Stack",
-  "Generative AI",
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Astro",
-  "Python",
-  "C#",
-  "SwiftUI",
-  "API Design",
-  "Real-time Data",
-  "Cloud Architecture",
-  "Rapid Prototyping",
-  "DevOps",
-] as const;
-
-/**
- * AI駆動の設計・開発・運用で日常的に横断するツール。
- *
- * ヒーローはロゴだけを浮かべ、名前を出さない。名前で補えない以上、
- * 「再配布できる公式マークが実在するもの」だけを載せる。
- *
- * アイコンは配布されたまま置き、こちらで色を付けない。
- * appIcon: true は、そのベンダーが「アプリアイコン」として配布している
- * タイル状のアセット（地色つき）。Claude と Cursor だけが公式に配布している。
- * 残り10社は素のロゴマークしか配布しておらず、複数社はタイル化自体を禁じている
- * （VS Code は角丸squareを「誤った例」として図示、Microsoft は "should not be
- * contained within a box, circle, or other shapes"）。だから形式は揃わない。
- * Simple Icons 由来（Claude/Cursor/Gemini/Miro/n8n）は仕様として全部単色、
- * Devicon 由来（Docker/Figma/Notion/Slack/VS Code/Xcode）はフルカラー。
- * 見た目は揃わないが、揃えようとすると存在しない配色を作ることになる。
- * Simple Icons が各ブランドに添えている hex は「ブランドの primary color」で
- * あって「ロゴの色」ではない（Miro の #050038 は紺だが、ロゴは黄色）。
- * 一度それでロゴを塗って間違えたので、二度とやらないこと。
- *
- * 載せていないもの:
- * - Codex / Microsoft Teams / Higgsfield / Sakana AI
- *   再配布可能なアイコン集に公式マークが無い。特に Microsoft は Simple Icons が
- *   ブランドポリシーを理由に収録対象外としているため、代替を自作しない。
- * - Xcode
- *   Apple はウェブサイトでの自社アイコン使用を名指しで禁じており、文字での
- *   言及しか認めていない。他社と違って例外規定が無いので、正しい表示が存在しない。
- * - Canva
- *   Canva 自身の PDF が Apple と同一構造で禁じている。「ウェブサイト上での
- *   ロゴ・アイコン使用は書面ライセンスなしには不可」。許されているのは非営利の
- *   情報提供サイトでのワードマーク（文字）のみ。
- * - Gemini
- *   実際のマークはグラデーションで、Google は単一の固定色を公開していない。
- *   単色版は Simple Icons による改変で、公式の見た目ではない。正規版の入手には
- *   Partner Marketing Hub での承認申請が要る。正しく出せないので載せない。
- *   詳細は public/brand/tools/README.md。
- */
-export const toolchain = [
-  { name: "ChatGPT", icon: "/brand/tools/chatgpt.svg", appIcon: false },
-  { name: "Claude", icon: "/brand/tools/claude.svg", appIcon: true },
-  { name: "Cursor", icon: "/brand/tools/cursor-app-icon.png", appIcon: true },
-  { name: "VS Code", icon: "/brand/tools/vscode.svg", appIcon: false },
-  { name: "Perplexity", icon: "/brand/tools/perplexity.svg", appIcon: false },
-  { name: "GitHub", icon: "/brand/tools/github.svg", appIcon: false },
-  { name: "Azure", icon: "/brand/tools/azure.svg", appIcon: false },
-  { name: "AWS", icon: "/brand/tools/aws.svg", appIcon: false },
-  { name: "Figma", icon: "/brand/tools/figma.svg", appIcon: false },
-  { name: "Notion", icon: "/brand/tools/notion.svg", appIcon: false },
-  { name: "Miro", icon: "/brand/tools/miro.svg", appIcon: false },
-  { name: "n8n", icon: "/brand/tools/n8n.svg", appIcon: false },
-  { name: "Slack", icon: "/brand/tools/slack.svg", appIcon: false },
-  { name: "Docker", icon: "/brand/tools/docker.svg", appIcon: false },
 ] as const;
 
 export const stats = [
@@ -177,7 +184,7 @@ export type Project = {
   image: string;
   imageAlt: Bilingual;
   /**
-   * 動画で見せる案件だけ持つ。image はポスター兼、帯（WorkStrip）用の静止画。
+   * 動画で見せる案件だけ持つ。image はポスター兼、動画を再生しない時の静止画。
    * 音声は載せていない（無音ループ前提。自動再生に音は要らないし、その分軽い）。
    */
   video?: { src: string; poster: string } | null;
@@ -335,36 +342,6 @@ export const projects: readonly Project[] = [
     imageAlt: {
       ja: "Help Kansaiの音声学習画面を表示したiPhoneのコンセプト",
       en: "Concept iPhone view of Help Kansai's voice lesson",
-    },
-  },
-] as const;
-
-export const enablement = [
-  {
-    id: "notion",
-    mark: "N",
-    title: { ja: "Notion 全社一元管理", en: "Company-wide Notion operations" },
-    description: {
-      ja: "散在する情報と業務を、チームが使い続けられる一つの運用基盤へ。",
-      en: "Bring scattered information and workflows into one maintainable operating system.",
-    },
-  },
-  {
-    id: "claude",
-    mark: "AI",
-    title: { ja: "Claude 企業導入支援", en: "Claude adoption support" },
-    description: {
-      ja: "導入だけで終わらせず、実務に定着する使い方とルールまで設計。",
-      en: "Design practical usage and guardrails so adoption becomes part of real work.",
-    },
-  },
-  {
-    id: "git",
-    mark: "GIT",
-    title: { ja: "Git 導入・運用支援", en: "Git enablement" },
-    description: {
-      ja: "チームの開発フローに合わせ、履歴・レビュー・リリースの型を整備。",
-      en: "Shape versioning, review and release practices around the way the team works.",
     },
   },
 ] as const;
@@ -716,7 +693,7 @@ export const contact = {
 /** AI practice hub: draft courses are intentionally not available for purchase. */
 export const learning = {
   entry: { ja: '講座', en: 'Courses' },
-  title: '講座', eyebrow: 'MAEPACE / LEARN & BUILD',
+  title: '講座', eyebrow: 'LEARN & BUILD',
   headline: ['AIと、つくる。', '自分の力にする。'],
   intro: '開発、動画、日々の仕事。実際に試して、使える方法を選び、続けられる仕組みに。実務から生まれるAIの学びを届けます。',
   nav: [{label:'実績',href:'/#work'},{label:'講座',href:'/learn'},{label:'ブログ',href:'/learn/blog'}],
@@ -781,7 +758,7 @@ export const openWorks = {
  copy:{ja:'プロンプトをコピー',en:'Copy prompt'},copied:{ja:'コピーしました',en:'Copied'},
  copyError:{ja:'コピーできませんでした。本文を選択してコピーしてください。',en:'Copy failed. Select and copy the text instead.'},
  items:[
-  {id:'lanclo-lp',kind:'LP',title:{ja:'Lanclo — 自分の声を、お手本に。',en:'Lanclo — Your voice becomes the model'},description:{ja:'濃紺の配色、マウスに反応する波形、3ステップのイラストで伝える英語学習LP。',en:'An English-learning LP with a deep navy palette, pointer-responsive waves and three illustrated practice steps.'},image:'/works/lanclo-web.webp',href:'/works/lanclo-lp',tags:['Astro','React','Canvas'],live:'https://voice.maepace.com/lp',skills:['LP Create','Impeccable'],summary:{ja:'濃紺・クリーム・ミントで全体を統一。2層の波形はマウスの近くで揺れ、動きを減らす設定では静止します。苦手分析→レッスン生成→ボタンを押して読むだけを、独自のSVGイラストで図解しました。本番はAstro、制作サンプルはAPI不要のVite版です。',en:'A unified navy, cream and mint palette. Two layers of canvas waves respond to the pointer and become static with reduced motion. Original SVG scenes show analysis → lesson generation → press and read. Production uses Astro; the internal API-free sample uses Vite.'},prompt:{ja:'承認済みの製品事実を保ち、LPを深いネイビー・クリーム・ミントで統一する。ヒーローには位置と位相をずらした2層の波形を置き、マウス付近だけ自然に変形させる。苦手分析→レッスン生成→ボタンを押して読むだけの3段階をSVGで図解する。重複説明を減らし、料金の初回・更新条件は残す。3言語、320px・390px・1440px、動きを減らす設定で確認する。これは制作後に整理した再構成ブリーフ。',en:'Preserve verified product facts. Unify the LP in deep navy, cream and mint; layer two pointer-responsive waves in the hero. Illustrate analysis → lesson generation → press and read with SVG scenes. Remove repeated explanations while retaining initial and renewal prices. Check three languages, 320/390/1440px and reduced motion. This is a reconstructed brief, not a single original prompt.'},note:{ja:'約1.3倍は外部研究の得点上昇幅の比較で、Lanclo自体の効果検証ではありません。',en:'About 1.3× compares score gains in an external study, not Lanclo efficacy.'}},
+  {id:'lanclo-lp',kind:'LP',title:{ja:'Lanclo — 自分の声を、お手本に。',en:'Lanclo — Your voice becomes the model'},description:{ja:'濃紺の配色、マウスに反応する波形、3ステップのイラストで伝える英語学習LP。',en:'An English-learning LP with a deep navy palette, pointer-responsive waves and three illustrated practice steps.'},image:'/works/lanclo-web.webp',href:'/works/lanclo-lp',tags:['Astro','React','Canvas'],live:'https://lanclo.app/lp/',skills:['LP Create','Impeccable'],summary:{ja:'濃紺・クリーム・ミントで全体を統一。2層の波形はマウスの近くで揺れ、動きを減らす設定では静止します。苦手分析→レッスン生成→ボタンを押して読むだけを、独自のSVGイラストで図解しました。本番はAstro、制作サンプルはAPI不要のVite版です。',en:'A unified navy, cream and mint palette. Two layers of canvas waves respond to the pointer and become static with reduced motion. Original SVG scenes show analysis → lesson generation → press and read. Production uses Astro; the internal API-free sample uses Vite.'},prompt:{ja:'承認済みの製品事実を保ち、LPを深いネイビー・クリーム・ミントで統一する。ヒーローには位置と位相をずらした2層の波形を置き、マウス付近だけ自然に変形させる。苦手分析→レッスン生成→ボタンを押して読むだけの3段階をSVGで図解する。重複説明を減らし、料金の初回・更新条件は残す。3言語、320px・390px・1440px、動きを減らす設定で確認する。これは制作後に整理した再構成ブリーフ。',en:'Preserve verified product facts. Unify the LP in deep navy, cream and mint; layer two pointer-responsive waves in the hero. Illustrate analysis → lesson generation → press and read with SVG scenes. Remove repeated explanations while retaining initial and renewal prices. Check three languages, 320/390/1440px and reduced motion. This is a reconstructed brief, not a single original prompt.'},note:{ja:'約1.3倍は外部研究の得点上昇幅の比較で、Lanclo自体の効果検証ではありません。',en:'About 1.3× compares score gains in an external study, not Lanclo efficacy.'}},
   {id:'lanclo-film',kind:'FILM',title:{ja:'Lanclo — 自分の声で、毎日の英語を。',en:'Lanclo — Your voice. Your daily English.'},description:{ja:'声のお手本から毎日の習慣へ。69秒のプロダクト映像。',en:'From an own-voice model to an everyday habit. A 69-second product film.'},image:'/works/lanclo-film.jpg',href:'/works/lanclo-film',tags:['HTML / SVG','HyperFrames','Gemini TTS'],live:'https://videos.maepace.com/media/lanclo-daily-r26.mp4',skills:['Creative Motions','HyperFrames'],summary:{ja:'シャドーイングの悩みから、自分の声のお手本、個別レッスン、ニュースへ。図解・声・テンポを組み合わせ、使う場面が浮かぶ映像にしました。HTML / SVGとGSAPで組み、HyperFramesで書き出しています。',en:'From shadowing frustration to an own-voice model, personal lessons and news. Illustration, narration and pacing show the experience. Built with HTML / SVG and GSAP, rendered with HyperFrames.'},prompt:{ja:'英語学習アプリのプロダクト映像をHTML / SVGで制作する。冒頭にシャドーイングの悩みを置き、自分の声がお手本になる驚きへつなぐ。録音→お手本→発音→分析→次の練習を、説明文を増やさず図解と動きで伝える。unDrawで画風を統一。個別練習からニュース教材へ自然につなぎ、台本・音声指示・タイミング・素材の出典をソースと一緒に残す。',en:'Create a code-based product film for an English-learning app. Open with shadowing frustration, then reveal an own-voice model. Show recording, listening, speaking, analysis and the next practice through diagrams and motion. Use one unDraw illustration family. Bridge personal practice into news material. Keep the script, voice directions, timing and asset credits with the source.'},note:{ja:'当時の訴求を記録した映像作品です。問題数やニュース配信の演出は、現在の製品仕様を保証するものではありません。',en:'This film records a creative concept at the time of production. Question counts and news-delivery scenes are not a guarantee of current product capabilities.'}},
   {"id": "lanclo-one-line", "kind": "FILM", "gated": true, "title": {"ja": "Lanclo One line — 1本の線で、全部見せる。", "en": "Lanclo One line — One line shows it all"}, "description": {"ja": "1本の声の線とカメラ移動だけで機能を見せる、ナレーションなしの26秒PV。", "en": "A 26-second promo with no narration: one voice line and a camera flight through the features."}, "summary": {"ja": "Duolingoのスペック広告 \"The Path\" の構成を借り、色・キャラクター・コピーをLancloへ。全フレームと音をPython（pycairo・numpy）で生成。読む時間は絵の止めで確保し、BGMは一定テンポのまま流します。", "en": "Borrows the structure of Duolingo's spec ad \"The Path\" with Lanclo's colours, mascot and copy. Every frame and sound is generated in Python (pycairo, numpy). Reading time comes from holds in the picture while the music keeps tempo."}, "decisions": [{"ja": "ナレーションは録ったうえで不採用。無音再生でも伝わるよう、日本語の見出しと英語字幕で語る。", "en": "Narration was recorded, then dropped: Japanese type with English subtitles works on muted feeds."}, {"ja": "声はLPと同じ英語の聴き比べ2本だけ。デモ値の画面には「デモ表示」。", "en": "The only voices are the LP's two English comparison clips; demo values are labelled on screen."}], "image": "/works/lanclo-one-line.jpg", "href": "/works/lanclo-one-line", "live": "https://videos.maepace.com/media/lanclo-one-line.mp4", "tags": ["Code-rendered", "No narration"], "skills": ["1本の線とカメラ演出", "コード生成の音楽・効果音"], "prompt": {"ja": "1本の光る線とカメラ移動だけで場面をつなぐ、ナレーションなしのプロダクトPVを全部コード（Python・pycairo・numpy）で作る。マスコットが奥から叩きつけるように着地して始まり、線がロゴを描き出す。各シーンは2行の日本語見出しと英語字幕、読む時間は2秒以上。自分の声とお手本の聴き比べ、5軸レーダー、次の練習、4つの練習への分岐、コピー、ロゴとCTAで終わる。100 BPM・Dメジャーのコード生成BGM、移動ごとにwhoosh、出現ごとにpop、-14 LUFS。", "en": "Build a no-narration product promo entirely in code (Python, pycairo, numpy) where one glowing line and a camera flight connect every scene. The mascot slams in from depth, then the line draws the logo. Each scene has a two-line Japanese headline with an English subtitle and at least two seconds of reading time: own voice vs. model, a five-axis radar, the next practice point, a fork into four practice modes, the tagline, then logo and CTA. Code-made music at 100 BPM in D major, a whoosh per move, a pop per reveal, -14 LUFS."}, "note": {"ja": "画面のスコアと英文はアプリのデモ用データです。Mimi・ロゴ・アプリ画像はLancloのもので、自由に再利用できる素材ではありません。", "en": "Scores and sentences on screen are the app's demo data. Mimi, the logo and app imagery belong to Lanclo and are not licensed for reuse."}},
   {"id": "lanclo-journal", "kind": "FILM", "gated": true, "portrait": true, "title": {"ja": "Lanclo 英語日記 — 声で残した日々が、カレンダーに。", "en": "Lanclo English journal — Days in your voice"}, "description": {"ja": "話すだけで英語日記に。添削、Mimiのイラスト、カレンダーまでを22秒で見せる縦型ショート。", "en": "Talk and it becomes an English journal: corrections, Mimi's illustration and the calendar in a 22-second vertical short."}, "summary": {"ja": "PVと同じ作りで1機能だけを見せる縦型ショート。駅を縦に積み、カメラが下っていきます。絵はアプリの絵柄見本を線画から描き起こし、今日の絵がカレンダーのマスへ飛び込んで終わります。SNSのボタンで隠れる下部を避けて字幕を置きました。", "en": "A vertical short built like the promo, showing a single feature: stations stacked vertically with the camera travelling down. The illustration draws itself stroke by stroke from the app's style sheet, and today's picture lands in its calendar cell. Subtitles sit above the area social apps cover."}, "decisions": [{"ja": "1本1機能。問いかけ → 体験 → 結果 → うれしさの蓄積 → ロゴとCTA。", "en": "One feature per short: question, experience, result, the joy of it adding up, then logo and CTA."}], "image": "/works/lanclo-journal.jpg", "href": "/works/lanclo-journal", "live": "https://videos.maepace.com/media/lanclo-journal.mp4", "tags": ["Vertical short", "Code-rendered"], "skills": ["縦型の駅レイアウト", "線画が描かれる演出"], "prompt": {"ja": "Lancloの英語日記を紹介する9:16の縦型ショートを、PVと同じ1本の線・カメラ移動・コード生成で作る。今日どんな一日だった？ → 線がマイクに届き、波形と話した英文が1語ずつ → goをwentに直す添削と5項目スコア、発音のひとこと → Mimiがその日の絵を線画から描き、色が入る → 過去の日の絵が並ぶカレンダーに今日の絵が飛び込む → ロゴとCTA。下から約400pxは空け、英語字幕はその上に。", "en": "Make a 9:16 short for Lanclo's English journal with the promo's line, camera flight and code-only rendering. How was your day? The line reaches the mic, a waveform grows and the spoken sentence appears word by word; a correction turns go into went with five scores and a pronunciation tip; Mimi draws the day's picture stroke by stroke, then colour washes in; today's picture flies into a calendar already filled with past days; logo and CTA. Keep the bottom ~400 px clear and place English subtitles above it."}, "note": {"ja": "画面のスコアと英文はアプリのデモ用データです。Mimi・ロゴ・アプリ画像はLancloのもので、自由に再利用できる素材ではありません。", "en": "Scores and sentences on screen are the app's demo data. Mimi, the logo and app imagery belong to Lanclo and are not licensed for reuse."}},

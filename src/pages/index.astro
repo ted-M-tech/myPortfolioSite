@@ -3,13 +3,10 @@ import Base from "../layouts/Base.astro";
 import HomeLearning from '../components/HomeLearning.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Nav from "../components/Nav.astro";
-import ToolUniverse from "../components/ToolUniverse.astro";
-import Marquee from "../components/Marquee.astro";
-import Stats from "../components/Stats.astro";
+import Hello from "../components/Hello.astro";
+import Chapters from "../components/Chapters.astro";
 import OpenWorks from "../components/OpenWorks.astro";
-import Work from "../components/Work.astro";
 import Skills from "../components/Skills.astro";
-import Path from "../components/Path.astro";
 import Recommendations from "../components/Recommendations.astro";
 import Services from "../components/Services.astro";
 import Play from "../components/Play.astro";
@@ -20,11 +17,8 @@ import { site } from "../data/profile";
 <Base title={site.title} description={site.description.en}>
   <Nav />
   <main id="main">
-    <ToolUniverse />
-    <Path />
-    <Marquee />
-    <Stats />
-    <Work />
+    <Hello />
+    <Chapters />
     <OpenWorks />
     <HomeLearning />
     <Skills />
@@ -40,9 +34,23 @@ import { site } from "../data/profile";
   import { initLang } from "../scripts/lang";
   import { initReveal, initCounters } from "../scripts/reveal";
   import { initTilt } from "../scripts/tilt";
+  import { initHomeMotion } from "../scripts/home-motion";
 
   initLang();
   initReveal();
   initCounters();
   initTilt();
+  initHomeMotion();
 </script>
+
+<style is:global>
+  /*
+   * 章の帯から下の節の見出しも、rafa.design の後半（一覧の見出し）と同じ組みに揃える：
+   * システムのゴシックの 700、字間は詰めない。ホームだけに効かせる。
+   */
+  #main > section:not(.hello):not(.chapters) h2 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.005em;
+  }
+</style>
